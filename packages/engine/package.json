@@ -1,0 +1,24 @@
+{
+  "name": "@krikbuzz/engine",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@krikbuzz/shared": "workspace:*"
+  },
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

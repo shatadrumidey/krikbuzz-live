@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+*.log
+.DS_Store
+coverage
+results*.json
+crowd/runs
+infra/.env
+audio
+.claude/settings.local.json
+*.pdf
+.server.log

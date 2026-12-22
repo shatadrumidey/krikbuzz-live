@@ -1,0 +1,167 @@
+import { z } from "zod";
+
+export const SHOTS = [
+  "defended", "left_alone", "edged", "straight_drive", "cover_drive", "on_drive", "cut",
+  "pull", "hook", "sweep", "reverse_sweep", "flick", "glance", "lofted", "slog", "scoop", "missed",
+] as const;
+export const ZONES = [
+  "fine_leg", "square_leg", "midwicket", "long_on", "straight", "long_off", "cover", "point",
+  "third_man", "behind_keeper", "bowler", "none",
+] as const;
+export const BUCKETS = ["0-5", "6-10", "11+"] as const;
+export const EXTRA_TYPES = ["wide", "noball", "bye", "legbye"] as const;
+export const WICKET_KINDS = ["bowled", "caught", "lbw", "runout", "stumped"] as const;
+export const ROLES = ["fan", "admin"] as const;
+
+export const shotSchema = z.enum(SHOTS);
+export const zoneSchema = z.enum(ZONES);
+export const bucketSchema = z.enum(BUCKETS);
+export const roleSchema = z.enum(ROLES);
+
+export const wicketSchema = z.object({
+  kind: z.enum(WICKET_KINDS),
+  out: z.string(),
+  fielder: z.string().optional(),
+});
+
+export const ballSchema = z.object({
+  type: z.literal("ball"),
+  matchId: z.string(),
+  seq: z.number().int().positive(),
+  runId: z.number().int().positive(),
+  innings: z.union([z.literal(1), z.literal(2)]),
+  over: z.number().int().positive(),
+  ballInOver: z.number().int().positive(),
+  overLabel: z.string(),
+  legal: z.boolean(),
+  striker: z.string(),
+  nonStriker: z.string(),
+  bowler: z.string(),
+  runsBat: z.number().int().min(0),
+  extras: z.number().int().min(0),
+  extraType: z.enum(EXTRA_TYPES).nullable(),
+  wicket: wicketSchema.nullable(),
+  shot: shotSchema,
+  zone: zoneSchema,
+  speedKph: z.number(),
+  overEnd: z.boolean(),
+  inningsEnd: z.boolean(),
+  runEnd: z.boolean(),
+  score: z.object({
+    runs: z.number().int(),
+    wickets: z.number().int(),
+    legalBalls: z.number().int(),
+    target: z.number().int().nullable(),
+  }),
+  bowledAt: z.string(),
+});
+export type Ball = z.infer<typeof ballSchema>;
+export type Bucket = (typeof BUCKETS)[number];
+export type Shot = (typeof SHOTS)[number];
+export type Zone = (typeof ZONES)[number];
+
+export const userSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  name: z.string(),
+  role: roleSchema,
+});
+export type User = z.infer<typeof userSchema>;
+
+export const signupBody = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(8).max(200),
+  name: z.string().trim().min(1).max(60),
+});
+export const loginBody = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(1).max(200),
+}).strict();
+export const predictionBody = z.object({
+  innings: z.union([z.literal(1), z.literal(2)]),
+  over: z.number().int().positive(),
+  bucket: bucketSchema,
+}).strict();
+export const chatBody = z.object({ text: z.string().trim().min(1).max(280) }).strict();
+export const askBody = z.object({ question: z.string().trim().min(1).max(300) }).strict();
+export const sinceQuery = z.object({
+  since: z.coerce.number().int().min(0).default(0),
+});
+
+export const errorBody = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
+
+export const chatMessageSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  name: z.string(),
+  text: z.string(),
+  createdAt: z.string(),
+});
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
+export const leaderSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  points: z.number().int(),
+  rank: z.number().int(),
+});
+export type Leader = z.infer<typeof leaderSchema>;
+
+export const factSchema = z.object({
+  slot: z.string(),
+  kind: z.enum(["runs", "balls", "economy", "player", "wickets", "overs", "rate", "count"]),
+  value: z.union([z.string(), z.number()]),
+  seqs: z.array(z.number().int()),
+  start: z.number().int().optional(),
+  end: z.number().int().optional(),
+});
+export type Fact = z.infer<typeof factSchema>;
+
+export const serverMessageSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("welcome"), server: z.string(), seat: z.number().int(), seatKey: z.string(),
+    latestSeq: z.number().int(), serverTime: z.number(),
+  }),
+  ballSchema,
+  z.object({ type: z.literal("commentary"), ballSeq: z.number().int(), text: z.string() }),
+  z.object({
+    type: z.literal("over_result"), runId: z.number().int(), innings: z.number().int(),
+    over: z.number().int(), runs: z.number().int(), bucket: bucketSchema,
+  }),
+  z.object({ type: z.literal("leaderboard"), leaders: z.array(leaderSchema) }),
+  z.object({ type: z.literal("chat_batch"), messages: z.array(chatMessageSchema), hidden: z.number().int() }),
+  z.object({
+    type: z.literal("summary"), runId: z.number().int(), innings: z.number().int(),
+    highlights: z.array(z.string()),
+  }),
+  z.object({
+    type: z.literal("recap"), runId: z.number().int(), innings: z.number().int(), over: z.number().int(),
+    audioUrl: z.string(), durationMs: z.number().int(), transcript: z.string(), at: z.number(),
+  }),
+  z.object({ type: z.literal("pong"), t: z.number(), serverTime: z.number() }),
+]);
+export type ServerMessage = z.infer<typeof serverMessageSchema>;
+
+export const clientMessageSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("ping"), t: z.number() }),
+  z.object({ type: z.literal("seen"), ballSeq: z.number().int(), ms: z.number() }),
+]);
+export type ClientMessage = z.infer<typeof clientMessageSchema>;
+
+export const MATCH_IDS = ["demo", "lab"] as const;
+export const BALL_INTERVAL_MS = 2500;
+export const SEATS_PER_SERVER = 10_000;
+export const NEIGHBOURS: Record<Bucket, Bucket[]> = {
+  "0-5": ["6-10"],
+  "6-10": ["0-5", "11+"],
+  "11+": ["6-10"],
+};
+export function bucketOf(runs: number): Bucket {
+  return runs <= 5 ? "0-5" : runs <= 10 ? "6-10" : "11+";
+}
+export function pointsFor(guess: Bucket, actual: Bucket): number {
+  if (guess === actual) return 10;
+  return NEIGHBOURS[guess].includes(actual) ? 3 : 0;
+}
