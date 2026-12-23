@@ -3,11 +3,12 @@ import cors from "@fastify/cors";
 import Fastify from "fastify";
 import secureJSON from "secure-json-parse";
 import { guard } from "./auth/guard.js";
-import { db } from "./db/client.js";
+import { db, sql } from "./db/client.js";
 import { HttpError } from "./lib/errors.js";
 import type { Live } from "./realtime/live.js";
 import { authRoutes } from "./routes/auth.js";
 import { matchRoutes } from "./routes/matches.js";
+import { predictionRoutes } from "./routes/predictions.js";
 import { simulateRoutes } from "./routes/simulate.js";
 
 export async function buildApp(opts: { live?: Live } = {}) {
@@ -49,6 +50,7 @@ export async function buildApp(opts: { live?: Live } = {}) {
   if (opts.live) {
     await app.register(matchRoutes, { live: opts.live });
     await app.register(simulateRoutes, { db });
+    await app.register(predictionRoutes, { sql, matchIds: [...opts.live.feeds.keys()] });
   }
   return app;
 }

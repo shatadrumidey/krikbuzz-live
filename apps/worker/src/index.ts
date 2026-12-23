@@ -27,7 +27,7 @@ log("worker starting, waiting to lead");
 await becomeLeader();
 log("this worker is the leader");
 
-const demo = new MatchLoop("demo", db, redis, log);
+const demo = new MatchLoop("demo", db, sql, redis, log);
 await demo.init();
 void demo.run();
 
@@ -39,7 +39,7 @@ async function watchLab() {
     const [row] = await db.select().from(matchRuns)
       .where(and(eq(matchRuns.matchId, "lab"), inArray(matchRuns.status, ["pending", "live"]))).limit(1);
     if (!row) continue;
-    const loop = new MatchLoop("lab", db, redis, log, { maxMs: LAB_MAX_MS });
+    const loop = new MatchLoop("lab", db, sql, redis, log, { maxMs: LAB_MAX_MS });
     await loop.init();
     lab = loop;
     void loop.run().finally(() => { lab = null; });

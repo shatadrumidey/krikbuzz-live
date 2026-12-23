@@ -2,11 +2,14 @@ import { randomInt } from "node:crypto";
 import { and, asc, desc, eq, sql as dsql } from "drizzle-orm";
 import type { Ball } from "@krikbuzz/shared";
 import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, replay } from "@krikbuzz/engine";
-import { type Db, balls as ballsTable, matchRuns, overs } from "@krikbuzz/db";
+import { type Db, balls as ballsTable, matchRuns, overs, scoringStatements, topLeaders } from "@krikbuzz/db";
+import { bucketOf } from "@krikbuzz/shared";
+import type { Sql } from "postgres";
 import type { Redis } from "ioredis";
 import { BALL_INTERVAL_MS } from "./config.js";
 
 export const channel = (matchId: string) => `match:${matchId}`;
+export const eventsChannel = (matchId: string) => `events:${matchId}`;
 const randomSeed = () => randomInt(1, 2_000_000_000);
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -27,6 +30,7 @@ export class MatchLoop {
   constructor(
     private matchId: string,
     private db: Db,
+    private sql: Sql,
     private redis: Redis,
     private log: (msg: string) => void,
     private opts: { maxMs?: number } = {},
@@ -84,17 +88,13 @@ export class MatchLoop {
   private async closeRunEarly(tx: Tx): Promise<void> {
     await tx.update(matchRuns).set({ status: "done" })
       .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.runId, this.runId)));
-    await this.scoreLocked(tx);
+    await this.scoreLocked(tx, true);
     await tx.update(overs).set({ status: "void" }).where(and(
       eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.status, "open")));
   }
 
-  private async scoreLocked(tx: Tx): Promise<void> {
-    await tx.execute(dsql`
-      update overs o set status = 'scored', runs = coalesce((
-        select sum((b.payload->>'runsBat')::int + (b.payload->>'extras')::int) from balls b
-        where b.match_id = o.match_id and b.run_id = o.run_id and b.innings = o.innings and b.over = o.over), 0)
-      where o.match_id = ${this.matchId} and o.run_id = ${this.runId} and o.status = 'locked'`);
+  private async scoreLocked(tx: Tx, force = false): Promise<void> {
+    for (const statement of scoringStatements(this.matchId, this.runId, { force })) await tx.execute(statement);
   }
 
   /** True when an admin asked for a fresh run while this one is live. */
@@ -118,6 +118,7 @@ export class MatchLoop {
       type: "ball", matchId: this.matchId, seq, runId: this.runId, ...engineBall, bowledAt: new Date().toISOString(),
     };
     let nextRunState: State | null = null;
+    const scoredRunId = this.runId;
     await this.db.transaction(async (tx) => {
       await tx.insert(ballsTable).values({
         matchId: this.matchId, seq, runId: this.runId, innings: ball.innings, over: ball.over,
@@ -153,7 +154,23 @@ export class MatchLoop {
     this.seq = seq;
     if (!nextRunState) this.state = state;
     await this.redis.publish(channel(this.matchId), JSON.stringify(ball));
+    if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     return ball;
+  }
+
+  /** After an over is scored: tell every fan the result, then the leaderboard. Never blocks the next ball. */
+  private async announceOver(ball: Ball, runId: number): Promise<void> {
+    try {
+      const [row] = await this.db.select({ runs: overs.runs }).from(overs).where(and(
+        eq(overs.matchId, this.matchId), eq(overs.runId, runId), eq(overs.innings, ball.innings), eq(overs.over, ball.over)));
+      if (!row || row.runs === null) return;
+      const result = { type: "over_result", runId, innings: ball.innings, over: ball.over, runs: row.runs, bucket: bucketOf(row.runs) };
+      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify(result));
+      const leaders = await topLeaders(this.sql, this.matchId, "all", 10);
+      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "leaderboard", leaders }));
+    } catch (err) {
+      this.log(`${this.matchId}: could not announce over: ${(err as Error).message}`);
+    }
   }
 
   /** Bowl every BALL_INTERVAL_MS measured from the plan, so delays never add up. One ball at a time. */

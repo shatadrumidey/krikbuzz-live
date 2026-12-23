@@ -23,8 +23,12 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
   // Redis can drop a message or go away. The feed fills gaps from Postgres either way.
   const sub = new Redis(REDIS_URL, { maxRetriesPerRequest: null });
   sub.on("error", () => {});
-  await sub.subscribe(...MATCH_IDS.map((id) => `match:${id}`)).catch(() => {});
+  await sub.subscribe(...MATCH_IDS.flatMap((id) => [`match:${id}`, `events:${id}`])).catch(() => {});
   sub.on("message", (channel, message) => {
+    if (channel.startsWith("events:")) {
+      hub.rooms.get(channel.slice("events:".length))?.broadcast(message);
+      return;
+    }
     const feed = feeds.get(channel.slice("match:".length));
     if (!feed) return;
     try {

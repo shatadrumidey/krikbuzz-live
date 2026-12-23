@@ -79,7 +79,7 @@ export const loginBody = z.object({
 }).strict();
 export const predictionBody = z.object({
   innings: z.union([z.literal(1), z.literal(2)]),
-  over: z.number().int().positive(),
+  over: z.number().int().positive().max(1000),
   bucket: bucketSchema,
 }).strict();
 export const chatBody = z.object({ text: z.string().trim().min(1).max(280) }).strict();

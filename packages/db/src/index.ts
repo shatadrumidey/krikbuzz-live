@@ -3,6 +3,8 @@ import postgres from "postgres";
 import * as schema from "./schema.js";
 
 export * from "./schema.js";
+export * from "./predictions.js";
+export * from "./leaderboard.js";
 export { schema };
 
 export function connect(url: string, max = 10) {
