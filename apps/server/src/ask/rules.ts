@@ -2,13 +2,16 @@ import type { Teams } from "@krikbuzz/engine";
 import { type NameMatch, findMentions } from "./names.js";
 import type { Phase, ToolCall } from "./types.js";
 
+const TYPOS: Record<string, string> = { scor: "score", scoar: "score", skor: "score", wickts: "wickets", wickes: "wickets", wikets: "wickets", wickt: "wicket", wiket: "wicket" };
+
 export function normaliseQuestion(q: string): string {
   return q.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "").toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim();
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim()
+    .split(" ").map((w) => TYPOS[w] ?? w).join(" ");
 }
 
 const test = (re: RegExp, q: string) => re.test(q);
-const TOP_SCORER = /\b(top scorer|highest scorer|top run ?scorer|most runs|highest score|leading run ?scorer|best batter|best batsman|who (has )?scored the most|sabse (zyada|jyada) (run|score))\b|सबसे (ज्यादा|ज़्यादा) रन/;
+const TOP_SCORER = /\b(top scorer|run chart|leading (batter|batsman|scorer)|highest scorer|top run ?scorer|most runs|highest score|leading run ?scorer|best batter|best batsman|who (has )?scored the most|sabse (zyada|jyada) (run|score))\b|सबसे (ज्यादा|ज़्यादा) रन/;
 const WICKET_TAKER = /\b(most wickets|top wicket ?taker|highest wicket ?taker|leading wicket ?taker|wicket ?taker|who (has )?taken the most|who took the most|sabse (zyada|jyada) wicket)\b|सबसे (ज्यादा|ज़्यादा) विकेट/;
 const LAST_WICKET = /\b(last wicket|latest wicket|recent wicket|who got out|who is out|who was out|last man out|last out|last dismissal|kaun out|akhri wicket|aakhri wicket)\b/;
 const BOUNDARIES = /\b(fours|sixes|boundaries|boundary count|chauke|chauka|chhakke|chhakka|chakke|[46]s)\b/;
@@ -20,6 +23,9 @@ const CURRENT_BOWLER = /\b(who is bowling|who s bowling|who bowled|current bowle
 const SCORE = /\b(score|scoreboard|run rate|runrate|kitne run|kitna score|score kya|kya score|how many overs|overs gone|overs left)\b/;
 const NOT_SCORE = /\b(top|highest|most|best|zyada|jyada|required|need|needed|target|who|kaun|kisne|last|lowest)\b/;
 const BOWLING_WORDS = /\b(bowl\w*|wickets?|economy|overs|figures|spell|conceded)\b/;
+const HOW_MANY_RUNS = /\bhow many runs\b/;
+/** Questions about other matches, careers, the future or measures the tools do not have. They are refused before any tool runs. */
+const UNSUPPORTED = /\b(predict\w*|forecast|who will|will (win|lose|chase|score|get)|kaun jeet\w*|jeetega|jitega|career|lifetime|all time|average|strike rate|dot balls?|maidens?|last match|previous match|world cup|ipl|history|record)\b/;
 const COMPARE = /\b(vs|versus|compare|comparison|or|and|better|than)\b/;
 
 export type RuleOutcome = { calls: ToolCall[] };
@@ -33,6 +39,8 @@ export function matchRules(teams: Teams, question: string, lastBowler: string | 
   const ambiguous = mentions.find((m): m is Extract<NameMatch, { kind: "ambiguous" }> => m.kind === "ambiguous");
   if (ambiguous) return { calls: [{ tool: "clarify", args: { names: ambiguous.names } }] };
   const names = mentions.flatMap((m) => (m.kind === "one" ? [m.name] : []));
+
+  if (test(UNSUPPORTED, q)) return { calls: [{ tool: "cannot_answer", args: {} }] };
 
   const calls: ToolCall[] = [];
   const add = (c: ToolCall) => { if (!calls.some((x) => key(x) === key(c))) calls.push(c); };
@@ -51,6 +59,8 @@ export function matchRules(teams: Teams, question: string, lastBowler: string | 
   }
   if (test(CURRENT_BOWLER, q) && !/\bover\b/.test(q) && lastBowler) add({ tool: "bowler", args: { name: lastBowler } });
   if (names.length === 0 && test(SCORE, q) && !test(NOT_SCORE, q)) add({ tool: "score", args: {} });
+
+  if (calls.length === 0 && names.length === 0 && test(HOW_MANY_RUNS, q) && !test(NOT_SCORE, q)) add({ tool: "score", args: {} });
 
   if (names.length === 1) {
     add({ tool: test(BOWLING_WORDS, q) ? "bowler" : "batter", args: { name: names[0]! } });

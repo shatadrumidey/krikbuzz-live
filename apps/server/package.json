@@ -10,6 +10,7 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "test": "vitest run --passWithNoTests",
     "drill:redis": "tsx --env-file=../../.env scripts/redis-drill.ts",
+    "eval:ask": "tsx --env-file=../../.env scripts/eval-ask.ts",
     "crowd:users": "tsx --env-file=../../.env scripts/make-crowd-users.ts"
   },
   "dependencies": {

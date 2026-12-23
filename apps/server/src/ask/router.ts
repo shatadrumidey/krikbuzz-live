@@ -8,7 +8,7 @@ import { matchRules, normaliseQuestion } from "./rules.js";
 import { runTool } from "./tools.js";
 import { type Ctx, TOOL_NAMES, type ToolCall, type ToolName } from "./types.js";
 
-export type AskResponse = { answer: string; facts: Fact[]; suggestions: string[]; source: "cache" | "rules" | "ai" | "fallback" };
+export type AskResponse = { tool: ToolName; answer: string; facts: Fact[]; suggestions: string[]; source: "cache" | "rules" | "ai" | "fallback" };
 export type AskDeps = { teams: Teams; providers: Provider[]; quota: QuotaStore; cache: Map<string, AskResponse> };
 
 const CACHE_LIMIT = 2000;
@@ -36,7 +36,7 @@ function finish(ctx: Ctx, call: ToolCall, seed: string, source: AskResponse["sou
   const result = runTool(ctx, call);
   const tool: ToolName = result.variant === "cannot" ? "cannot_answer" : call.tool;
   const { answer, facts } = render(tool, result, seed, teams);
-  return { answer, facts, suggestions: tool === "cannot_answer" ? SUGGESTIONS : [], source };
+  return { tool, answer, facts, suggestions: tool === "cannot_answer" ? SUGGESTIONS : [], source };
 }
 
 /** Names in a tool call must be exact squad names. Unclear or unknown names never reach a tool. */
