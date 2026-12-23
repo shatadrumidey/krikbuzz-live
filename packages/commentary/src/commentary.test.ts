@@ -28,7 +28,7 @@ describe("checker", () => {
     expect(bad("dot", "{batter} watches it closely.")).toBe(true);
     expect(bad("dot", "{batter} makes 50.")).toBe(false);
     expect(bad("dot", "{batter} takes a single.")).toBe(false);
-    expect(bad("dot", "Sinha defends.")).toBe(false);
+    expect(bad("dot", "Atkins defends.")).toBe(false);
     expect(bad("dot", "{fielder} stops it.")).toBe(false);
     expect(bad("dot", "{batter} drives it away.")).toBe(false);
     expect(bad("four.drive", "{batter} pulls it away.")).toBe(false);

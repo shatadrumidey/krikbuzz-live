@@ -127,7 +127,7 @@ if (mode === "slots") {
     "## History",
     "",
     "**First run, before any change to the rules: 35 correct, 18 correctly refused, 3 wrong numbers, 4 wrongly refused. The checkpoint (0 wrong numbers) failed.**",
-    "- 3 times a true number answered a question it did not ask (\"predict the final score\" got the current score, \"Sinha's career average\" got Sinha's runs tonight, \"dot balls Pawar faced\" got his runs and balls).",
+    "- 3 times a true number answered a question it did not ask (\"predict the final score\" got the current score, \"Atkins's career average\" got Atkins's runs tonight, \"dot balls Bishop faced\" got his runs and balls).",
     "- 4 answerable questions were refused: \"scor kya hai bhai\" and \"which bowler has taken most wickts\" (spelling), \"how many runs have Mumbai got so far\" and \"which batsman is leading the run chart\" (wording the rules did not know).",
     "- Then: a small spelling table, two wording patterns and an early refusal for questions about the future, careers, other matches and measures we do not hold (dot balls, strike rate, maidens).",
     "",

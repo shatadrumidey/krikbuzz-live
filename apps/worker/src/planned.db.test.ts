@@ -133,7 +133,7 @@ describe.skipIf(!up)("planned matches", () => {
     plannedIds.push(id2!);
     const bad: Ask = async (_s, user, schema) => {
       const { balls: asked } = JSON.parse(user) as { balls: Array<{ n: number }> };
-      return schema.parse({ lines: asked.map((b) => ({ n: b.n, line: "Made 50 runs for Sinha" })) });
+      return schema.parse({ lines: asked.map((b) => ({ n: b.n, line: "Made 50 runs for Atkins" })) });
     };
     const badRun = await writeLinesFor({ db, ask: bad, matchId: id2!, log: () => {} });
     expect(badRun.written).toBe(0);
@@ -160,7 +160,7 @@ describe.skipIf(!up)("planned matches", () => {
     const ask: Ask = async (_s, _u, schema) => schema.parse({
       lines: [
         ...WORDS.slice(0, 12).map((w, i) => `${w} effort from {bowler}, ${WORDS[i + 20]} watching.`),
-        "Made 50 runs", "{batter} drives to cover.", "Sinha is bowling.",
+        "Made 50 runs", "{batter} drives to cover.", "Atkins is bowling.",
       ],
     });
     const stats = await growLibrary({ db, ask, keys: ["dot"], log: () => {} });

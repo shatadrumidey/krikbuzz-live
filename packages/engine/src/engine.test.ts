@@ -4,7 +4,7 @@ import { DEFAULT_TEAMS, newMatch, nextBall, play, playMatch, replay, scorecard }
 import type { Delivery, State } from "./index.js";
 
 const base: Delivery = {
-  bowler: "H. Yadav", runsBat: 0, extras: 0, extraType: null, wicket: null,
+  bowler: "H. Warren", runsBat: 0, extras: 0, extraType: null, wicket: null,
   shot: "defended", zone: "bowler", speedKph: 130,
 };
 const d = (o: Partial<Delivery>): Delivery => ({ ...base, ...o });

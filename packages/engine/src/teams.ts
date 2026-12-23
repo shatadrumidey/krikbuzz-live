@@ -5,16 +5,16 @@ export const DEFAULT_TEAMS: Teams = [
   {
     name: "Patna Pythons",
     players: [
-      "R. Sinha", "A. Verma", "K. Tiwari", "S. Mahato", "D. Pathak", "V. Jha",
-      "M. Kashyap", "P. Rastogi", "T. Bhagat", "N. Chauhan", "H. Yadav",
+      "R. Atkins", "A. Brooks", "K. Dalton", "S. Foster", "D. Walker", "V. Mitchell",
+      "M. Parker", "P. Bennett", "T. Collins", "N. Hughes", "H. Warren",
     ],
     bowlers: [10, 9, 8, 7, 6, 5],
   },
   {
     name: "Mumbai Monsoons",
     players: [
-      "J. Kulkarni", "S. Naik", "Y. Gaikwad", "O. Desai", "L. Shetty", "C. Parab",
-      "B. Salvi", "G. Pawar", "F. Mhatre", "U. Sawant", "Z. Bhosale",
+      "J. Sullivan", "S. Dawson", "Y. Gibson", "O. Cooper", "L. Fisher", "C. Powell",
+      "B. Hanson", "G. Bishop", "F. Lawson", "U. Kendall", "Z. Preston",
     ],
     bowlers: [10, 9, 8, 7, 6, 5],
   },
