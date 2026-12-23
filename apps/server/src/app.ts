@@ -1,11 +1,14 @@
 import compress from "@fastify/compress";
 import cors from "@fastify/cors";
 import Fastify from "fastify";
+import secureJSON from "secure-json-parse";
 import { guard } from "./auth/guard.js";
+import { db } from "./db/client.js";
 import { HttpError } from "./lib/errors.js";
+import type { Live } from "./realtime/live.js";
 import { authRoutes } from "./routes/auth.js";
 import { matchRoutes } from "./routes/matches.js";
-import type { Live } from "./realtime/live.js";
+import { simulateRoutes } from "./routes/simulate.js";
 
 export async function buildApp(opts: { live?: Live } = {}) {
   const app = Fastify({
@@ -15,6 +18,16 @@ export async function buildApp(opts: { live?: Live } = {}) {
   await app.register(cors, { origin: true });
   await app.register(compress);
   app.addHook("onRequest", guard);
+
+  // An empty JSON body is fine ({}), and __proto__ keys are stripped.
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
+    if (!body) return done(null, {});
+    try {
+      done(null, secureJSON.parse(body as string, { protoAction: "remove", constructorAction: "remove" }));
+    } catch {
+      done(Object.assign(new Error("Invalid JSON"), { statusCode: 400 }), undefined);
+    }
+  });
 
   app.setErrorHandler((err: unknown, _req, reply) => {
     if (err instanceof HttpError) {
@@ -33,6 +46,9 @@ export async function buildApp(opts: { live?: Live } = {}) {
 
   app.get("/api/health", { config: { public: true } }, async () => ({ status: "ok" }));
   await app.register(authRoutes);
-  if (opts.live) await app.register(matchRoutes, { live: opts.live });
+  if (opts.live) {
+    await app.register(matchRoutes, { live: opts.live });
+    await app.register(simulateRoutes, { db });
+  }
   return app;
 }
