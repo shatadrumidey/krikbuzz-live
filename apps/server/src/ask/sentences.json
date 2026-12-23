@@ -1,0 +1,229 @@
+{
+  "score": {
+    "default": [
+      "{team} are on {runs} for {wickets} after {overs}, scoring at {rate}.",
+      "After {overs}, {team} have {runs} on the board and have lost {wickets}, going at {rate}.",
+      "The score is {runs} for {wickets} in {overs} for {team}, at {rate}.",
+      "{team}: {runs}, {wickets} down, {overs} gone, {rate}.",
+      "{team} have made {runs} and lost {wickets} in {overs}, which is {rate}.",
+      "Right now it is {runs} for {wickets} after {overs} for {team}, going at {rate}.",
+      "{team} stand at {runs} with {wickets} lost after {overs}, at {rate}."
+    ],
+    "not_started": [
+      "The match has not started yet, so there is no score.",
+      "No balls have been bowled yet in this match."
+    ]
+  },
+  "top_scorer": {
+    "default": [
+      "{player} leads the way with {runs} off {balls}.",
+      "{player} is the top scorer so far, {runs} from {balls}.",
+      "The highest score belongs to {player}: {runs} off {balls}.",
+      "{player} has been the best with the bat, making {runs} off {balls}.",
+      "Top of the batting list is {player} on {runs}, from {balls}.",
+      "{player} is out in front with {runs} from {balls}.",
+      "Nobody has scored more than {player}, who has {runs} off {balls}."
+    ],
+    "tie": [
+      "{player} and {player2} are level at the top with {runs} each.",
+      "It is a tie at the top: {player} and {player2}, {runs} each.",
+      "The top score is shared by {player} and {player2}, on {runs}."
+    ],
+    "none": [
+      "Nobody has scored a run off the bat yet.",
+      "No runs have come off the bat yet in this match."
+    ]
+  },
+  "top_wicket_taker": {
+    "default": [
+      "{player} leads the bowlers with {wickets}, giving away {runs} in {overs}.",
+      "{player} has taken the most wickets: {wickets}, for {runs} in {overs}.",
+      "Best with the ball so far is {player}, {wickets} for {runs} in {overs}.",
+      "{player} is on top with {wickets}, conceding {runs} over {overs}.",
+      "The leading wicket-taker is {player}, who has {wickets} at a cost of {runs} in {overs}.",
+      "{player}: {wickets}, {runs} conceded, {overs} bowled. Nobody has more."
+    ],
+    "tie": [
+      "{player} and {player2} share the lead with {wickets} each.",
+      "It is level at the top: {player} and {player2}, with {wickets} each."
+    ],
+    "none": [
+      "No bowler has taken a wicket yet.",
+      "The wicket column is still empty.",
+      "Nobody has taken a wicket so far."
+    ]
+  },
+  "batter": {
+    "default": [
+      "{player} has {runs} off {balls}, with {fours} and {sixes}.",
+      "{player} is on {runs} from {balls}, including {fours} and {sixes}.",
+      "So far {player} has made {runs} off {balls}, hitting {fours} and {sixes}.",
+      "{player} stands at {runs} off {balls} with {fours} and {sixes}.",
+      "{runs} off {balls} for {player}, with {fours} and {sixes}.",
+      "{player} is not out on {runs}, from {balls}, with {fours} and {sixes}."
+    ],
+    "out": [
+      "{player} was out after making {runs} off {balls}, with {fours} and {sixes}.",
+      "{player} has been dismissed on {runs} from {balls}, including {fours} and {sixes}.",
+      "The innings of {player} is over: {runs} off {balls}, with {fours} and {sixes}."
+    ],
+    "not_batted": [
+      "{player} has not batted yet.",
+      "{player} has not come to the crease yet."
+    ]
+  },
+  "bowler": {
+    "default": [
+      "{player} has bowled {overs} for {runs}, taking {wickets} at {economy}.",
+      "{player}: {overs}, {runs} conceded, {wickets} taken, {economy}.",
+      "{player} has figures of {wickets} for {runs} from {overs}, with {economy}.",
+      "After {overs}, {player} has given away {runs} and taken {wickets}, {economy}.",
+      "{player} has taken {wickets} and conceded {runs} in {overs}, at {economy}.",
+      "Bowling figures for {player}: {overs}, {runs}, {wickets}, {economy}."
+    ],
+    "not_bowled": [
+      "{player} has not bowled yet.",
+      "{player} has not bowled a legal ball yet."
+    ]
+  },
+  "over_summary": {
+    "default": [
+      "{over} was bowled by {player}: {runs} came with {wickets}.",
+      "{player} bowled {over}, which went for {runs} with {wickets}.",
+      "In {over}, {player} conceded {runs} and took {wickets}.",
+      "{over} produced {runs} and {wickets} against the bowling of {player}.",
+      "{runs} came in {over} from {player}, who took {wickets}.",
+      "The runs in {over}: {runs}. {player} bowled it and took {wickets}."
+    ],
+    "in_progress": [
+      "{over} is still going: {runs} so far with {wickets}, bowled by {player}.",
+      "{player} is bowling {over} right now, and it stands at {runs} with {wickets}.",
+      "So far in {over}, {player} has given {runs} and taken {wickets}."
+    ],
+    "not_bowled": [
+      "That over has not been bowled yet.",
+      "There is no over to report yet."
+    ]
+  },
+  "partnership": {
+    "default": [
+      "{player} and {player2} have put on {runs} together in {balls}.",
+      "The current partnership between {player} and {player2} is worth {runs} from {balls}.",
+      "{player} and {player2} are at the crease, with {runs} added off {balls}.",
+      "{runs} have come in the stand between {player} and {player2}, over {balls}.",
+      "The batters {player} and {player2} have added {runs} in {balls}.",
+      "{player} and {player2} are building a stand: {runs} off {balls}."
+    ],
+    "new_pair": [
+      "A wicket has just fallen, so a new partnership is beginning.",
+      "The batters have just been separated; a new stand starts now."
+    ],
+    "not_started": [
+      "No partnership yet, because no balls have been bowled.",
+      "The match has not started, so nobody is batting yet."
+    ]
+  },
+  "phase": {
+    "default": [
+      "During {phase}, the batters made {runs} and lost {wickets}.",
+      "Across {phase} the score went up by {runs}, with {wickets} falling.",
+      "Looking at {phase}: {runs} scored, {wickets} lost.",
+      "During {phase} the team added {runs} and lost {wickets}.",
+      "In {phase}, the runs scored were {runs} and the wickets lost were {wickets}.",
+      "Over {phase} the innings gathered {runs} and gave up {wickets}."
+    ],
+    "not_reached": [
+      "The innings has not reached that stage yet.",
+      "That stage of the innings has not been reached yet."
+    ]
+  },
+  "last_wicket": {
+    "default": [
+      "{player} was the last to go, {how} off {player2}, with the score on {runs} after {overs}.",
+      "The last wicket was {player}, dismissed {how} by {player2} at {runs} after {overs}.",
+      "{player} fell {how} off the bowling of {player2}; the score was {runs} after {overs}.",
+      "Most recently {player} was out ({how}), to {player2}. The score then was {runs} after {overs}.",
+      "{player} was dismissed {how} off {player2} when the total was {runs} after {overs}.",
+      "The latest dismissal: {player}, {how}, bowler {player2}, with {runs} on the board after {overs}."
+    ],
+    "runout": [
+      "{player} was run out, with the score on {runs} after {overs}.",
+      "The last wicket was a run out: {player}, at {runs} after {overs}.",
+      "{player} was run out when the total was {runs} after {overs}."
+    ],
+    "none": [
+      "No wicket has fallen yet.",
+      "Nobody is out yet in this innings."
+    ]
+  },
+  "boundaries": {
+    "default": [
+      "This innings has {fours} and {sixes} so far.",
+      "So far the batters have hit {fours} and {sixes}.",
+      "The boundary count is {fours} and {sixes}.",
+      "{fours} and {sixes} have been hit in this innings.",
+      "There have been {fours} and {sixes} up to now.",
+      "The tally of boundaries: {fours}, {sixes}."
+    ],
+    "none": [
+      "No boundaries have been hit yet.",
+      "There are no fours or sixes in this innings yet."
+    ]
+  },
+  "required_rate": {
+    "default": [
+      "They need {runs} from {balls}, which is {rate}.",
+      "The chase needs {runs} more off {balls}, an asking rate of {rate}.",
+      "To win they need {runs} in {balls}, at {rate}.",
+      "{runs} are needed from {balls}; the required rate is {rate}.",
+      "The chase needs {runs} off the {balls} left, so {rate}.",
+      "With {balls} left, the requirement is {runs}, or {rate}."
+    ],
+    "first_innings": [
+      "The chase has not started, so there is no required rate yet.",
+      "It is still the first innings, so nothing is being chased."
+    ],
+    "won": [
+      "The target has been reached.",
+      "The chase is complete: the target has been passed."
+    ],
+    "finished": [
+      "The chase is over.",
+      "There are no balls left in the chase."
+    ]
+  },
+  "compare_batters": {
+    "default": [
+      "{player} has {runs} off {balls}, while {player2} has {runs2} off {balls2}.",
+      "{player}: {runs} from {balls}. {player2}: {runs2} from {balls2}.",
+      "Comparing them, {player} is on {runs} off {balls} and {player2} is on {runs2} off {balls2}.",
+      "{player} on {runs} ({balls}) against {player2} on {runs2} ({balls2}).",
+      "On the scoreboard {player} has {runs} from {balls}; {player2} has {runs2} from {balls2}.",
+      "{player} made {runs} off {balls}, and {player2} made {runs2} off {balls2}."
+    ],
+    "not_batted": [
+      "{player} has not batted yet, so there is nothing to compare.",
+      "There is nothing to compare, because {player} has not batted yet."
+    ]
+  },
+  "clarify": {
+    "default": [
+      "Do you mean {player} or {player2}?",
+      "Which player do you mean, {player} or {player2}?",
+      "I found {player} and {player2}. Which do you mean?",
+      "That name fits {player} and {player2}. Which do you want?",
+      "{player} and {player2} fit that name. Tell me which.",
+      "Are you asking about {player} or about {player2}?"
+    ]
+  },
+  "cannot_answer": {
+    "default": [
+      "This match centre only knows what has happened in this match, so it cannot answer that.",
+      "That is outside what this match can tell me.",
+      "I can only answer from the balls bowled in this match, and that question needs more than that.",
+      "I do not have that information in this match's data.",
+      "Sorry, this match cannot answer that. Try the suggestions below.",
+      "That cannot be answered from the balls of this match."
+    ]
+  }
+}

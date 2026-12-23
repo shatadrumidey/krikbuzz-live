@@ -109,15 +109,59 @@ export const leaderSchema = z.object({
 });
 export type Leader = z.infer<typeof leaderSchema>;
 
+export const FACT_KINDS = [
+  "runs", "balls", "economy", "player", "wickets", "overs", "rate", "fours", "sixes", "over", "team", "label",
+] as const;
+/** How a phone adds the balls up to check a fact. "none" means the fact is a name or a derived figure. */
+export const FACT_CALCS = [
+  "sum_bat", "sum_total", "sum_charged", "count", "count_faced", "count_legal", "overs", "run_rate", "economy", "balls_left", "none",
+] as const;
+
 export const factSchema = z.object({
   slot: z.string(),
-  kind: z.enum(["runs", "balls", "economy", "player", "wickets", "overs", "rate", "count"]),
+  kind: z.enum(FACT_KINDS),
   value: z.union([z.string(), z.number()]),
   seqs: z.array(z.number().int()),
+  calc: z.enum(FACT_CALCS),
   start: z.number().int().optional(),
   end: z.number().int().optional(),
 });
 export type Fact = z.infer<typeof factSchema>;
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const MAX_BALLS = 120;
+
+/** Add the balls behind a fact up the way its `calc` says. Returns null for facts that cannot be re-added. */
+export function recompute(fact: Pick<Fact, "calc" | "seqs">, bySeq: ReadonlyMap<number, Ball>): number | string | null {
+  const balls: Ball[] = [];
+  for (const s of fact.seqs) {
+    const b = bySeq.get(s);
+    if (!b) return null;
+    balls.push(b);
+  }
+  const legal = balls.filter((b) => b.legal).length;
+  const sum = (f: (b: Ball) => number) => balls.reduce((n, b) => n + f(b), 0);
+  const charged = (b: Ball) => b.runsBat + (b.extraType === "wide" || b.extraType === "noball" ? b.extras : 0);
+  switch (fact.calc) {
+    case "sum_bat": return sum((b) => b.runsBat);
+    case "sum_total": return sum((b) => b.runsBat + b.extras);
+    case "sum_charged": return sum(charged);
+    case "count": return balls.length;
+    case "count_faced": return balls.filter((b) => b.extraType !== "wide").length;
+    case "count_legal": return legal;
+    case "overs": return `${Math.floor(legal / 6)}.${legal % 6}`;
+    case "run_rate": return legal === 0 ? 0 : round2((sum((b) => b.runsBat + b.extras) * 6) / legal);
+    case "economy": return legal === 0 ? 0 : round2((sum(charged) * 6) / legal);
+    case "balls_left": return MAX_BALLS - legal;
+    case "none": return null;
+  }
+}
+
+export function factAddsUp(fact: Pick<Fact, "calc" | "seqs" | "value">, bySeq: ReadonlyMap<number, Ball>): boolean {
+  if (fact.calc === "none") return true;
+  const got = recompute(fact, bySeq);
+  return got !== null && String(got) === String(fact.value);
+}
 
 export const serverMessageSchema = z.discriminatedUnion("type", [
   z.object({

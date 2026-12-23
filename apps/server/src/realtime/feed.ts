@@ -109,6 +109,16 @@ export class MatchFeed {
     return [...fromStore, ...tail];
   }
 
+  private runCache: { seq: number; balls: Ball[] } | null = null;
+
+  /** Parsed balls of the newest run, cached until a new ball lands. Ask the match reads only this. */
+  currentRunBalls(): Ball[] {
+    if (this.runCache?.seq === this.latestSeq) return this.runCache.balls;
+    const balls = this.buffer.filter((e) => e.runId === this.latestRunId).map((e) => JSON.parse(e.json) as Ball);
+    this.runCache = { seq: this.latestSeq, balls };
+    return balls;
+  }
+
   /** since value for a brand new fan: start at the first ball of the previous run. */
   newFanSince(): number {
     const prev = this.runStarts.get(this.latestRunId - 1);
