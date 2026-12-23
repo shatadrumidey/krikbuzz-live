@@ -9,6 +9,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@krikbuzz/commentary": "workspace:*",
     "@krikbuzz/db": "workspace:*",
     "@krikbuzz/engine": "workspace:*",
     "@krikbuzz/shared": "workspace:*",

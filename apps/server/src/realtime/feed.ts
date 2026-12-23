@@ -109,6 +109,19 @@ export class MatchFeed {
     return [...fromStore, ...tail];
   }
 
+  private lines = new Map<number, Buffer>();
+
+  /** Keeps the newest few commentary lines so a fan who just joined sees words under the latest balls. */
+  noteCommentary(seq: number, json: string): void {
+    this.lines.set(seq, Buffer.from(json));
+    for (const k of this.lines.keys()) if (k < seq - 5) this.lines.delete(k);
+  }
+
+  /** Commentary for the last two balls, oldest first. */
+  recentCommentary(): Buffer[] {
+    return [...this.lines].filter(([seq]) => seq > this.latestSeq - 2 && seq <= this.latestSeq).sort((a, b) => a[0] - b[0]).map(([, b]) => b);
+  }
+
   private runCache: { seq: number; balls: Ball[] } | null = null;
 
   /** Parsed balls of the newest run, cached until a new ball lands. Ask the match reads only this. */

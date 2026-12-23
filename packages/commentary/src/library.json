@@ -1,0 +1,484 @@
+{
+ "dot": [
+  "{batter} watches it all the way and gets {result}.",
+  "{bowler} keeps it tight and there is {result}.",
+  "Good length from {bowler}, and {batter} cannot get it away.",
+  "{batter} plays it safe, {result} added.",
+  "Dot ball. {bowler} is building some pressure here.",
+  "{batter} is made to wait, and there is {result} there.",
+  "Tidy work from {bowler}, nothing to hit.",
+  "{batter} takes a look and lets the moment pass.",
+  "Beats the effort of {batter}, who gets {result}.",
+  "{bowler} hits a hard length and {batter} has no answer.",
+  "No room to swing, so {batter} settles for {result}.",
+  "{bowler} nails the line and the bat stays quiet.",
+  "That is a quiet delivery, and {batter} knows it.",
+  "{batter} stays patient. {result}, and the over goes on.",
+  "Sharp from {bowler}. {batter} cannot find any gap.",
+  "A little movement from {bowler} and {batter} has to be careful.",
+  "{batter} waits for something better, and gets {result}.",
+  "The field is in, the ball is tight, and {result} follows.",
+  "{bowler} gives nothing away on that delivery.",
+  "{batter} tries to work it around but finds nobody to beat.",
+  "Another quiet ball. {bowler} is on top for the moment.",
+  "{batter} shapes up, thinks again, and takes {result}.",
+  "Plenty of pace from {bowler} and {batter} is kept honest.",
+  "{result} off that ball, and {bowler} turns back pleased.",
+  "{batter} cannot get under that delivery. Nothing doing.",
+  "Pressure is building as {bowler} keeps the ball in the right place."
+ ],
+ "dot.defence": [
+  "{batter} defends it firmly back to {bowler}.",
+  "A solid forward push from {batter}, and nothing comes of it.",
+  "{batter} blocks it out with a full face of the bat.",
+  "Properly defended by {batter}, who gets {result}.",
+  "{batter} gets the front foot down and shuts the door.",
+  "Soft hands from {batter}, and the ball dies on the spot.",
+  "{bowler} tests the defence of {batter} and it holds.",
+  "{batter} leaves it alone, and {bowler} gets {result}.",
+  "Left alone by {batter}, well clear of the line.",
+  "{batter} lets that delivery go through to the keeper.",
+  "{bowler} beats the bat, but {batter} survives, {result}.",
+  "A play and a miss from {batter}, and {bowler} gets a roar.",
+  "{batter} swings and misses completely."
+ ],
+ "dot.edge": [
+  "{batter} gets a thick edge that falls short of everyone.",
+  "A thin nick from {batter}, and it drops safely, {result}.",
+  "Close call! {batter} edges it, but it goes nowhere.",
+  "{bowler} draws the edge, though it stays in front.",
+  "That kisses the bat of {batter}, and no harm is done."
+ ],
+ "dot.drive": [
+  "{batter} drives hard, but a fielder stops it, {result}.",
+  "Good fielding stops the drive from {batter}.",
+  "{batter} leans into a drive and finds the man {zone}.",
+  "The drive from {batter} goes right to a fielder.",
+  "{batter} goes through with the drive and gets nothing for it."
+ ],
+ "dot.pull": [
+  "{batter} goes for the pull and gets nothing out of it.",
+  "{batter} swivels, but the ball is past before the shot."
+ ],
+ "dot.loft": [
+  "{batter} tries to clear the field and misses out.",
+  "A big heave from {batter}, and the ball does not come off the middle."
+ ],
+ "one": [
+  "{batter} works it away for {result}.",
+  "{result} comes easily for {batter}.",
+  "{batter} nudges it {zone} and they scamper through.",
+  "{result} taken by {batter}, and the strike turns over.",
+  "{batter} pushes into a gap and they run.",
+  "Quick running gets {result} for {batter}.",
+  "{bowler} is milked for {result}.",
+  "{batter} places it neatly {zone}, and they take {result}.",
+  "{result} is calmly taken by {batter} off {bowler}.",
+  "{batter} knocks it around and keeps the score moving.",
+  "They keep the board ticking. {result} for {batter}.",
+  "{batter} finds the gap {zone} and it is {result}.",
+  "Soft hands, a quick call, and {result}.",
+  "{bowler} drifts it onto the pads and {batter} takes {result}.",
+  "No risk at all. {batter} takes {result}.",
+  "{batter} pats it down and takes {result}.",
+  "Good running between the wickets, and {batter} has {result}.",
+  "{batter} is happy to rotate the strike here.",
+  "{result} for {batter}, and a fresh set of eyes at the other end.",
+  "{batter} eases it {zone} for {result}.",
+  "A sensible shot from {batter}, who picks up {result}.",
+  "The ball is pushed into space and {batter} comes back for {result}."
+ ],
+ "one.flick": [
+  "{batter} flicks it off the pads {zone} for {result}.",
+  "A neat clip from {batter} brings {result}."
+ ],
+ "one.drive": [
+  "{batter} drives to a fielder and they take {result}.",
+  "A lazy drive from {batter} is good for {result}."
+ ],
+ "two": [
+  "{batter} finds the gap and they come back for {result}.",
+  "Good running, and {batter} gets {result}.",
+  "{batter} hits it into space {zone}, and they get {result}.",
+  "Hard running turns {result} into a real prize for {batter}.",
+  "{result} for {batter}, as the fielder hauls it in late.",
+  "{batter} pushes it well and they sprint for {result}.",
+  "A tidy shot {zone} and they sneak {result}.",
+  "{bowler} sees {batter} pick up {result} with sharp running.",
+  "{batter} strokes it {zone} and the batters run hard.",
+  "Neat placement by {batter} earns {result}.",
+  "They push hard. {result} for {batter}, and the field has to scramble.",
+  "{batter} times it well, and {result} is the reward.",
+  "The fielder is slow to the ball and {batter} takes {result}.",
+  "{batter} makes the fielders run, and {result} is the reward."
+ ],
+ "three": [
+  "{batter} finds the gap {zone} and they run hard for {result}.",
+  "The ball just fails to reach the rope, and {batter} gets {result}.",
+  "Great running, and the batters come back for {result}.",
+  "{batter} hits it into the outfield and they run {result}.",
+  "A diving fielder saves the rope, so {batter} settles for {result}.",
+  "Superb running between the wickets earns {result}.",
+  "{batter} strokes it {zone}, and the fielder just keeps it in. {result}.",
+  "Hauled in late, and {batter} takes {result}."
+ ],
+ "five": [
+  "A mix-up in the field and {batter} takes {result}.",
+  "Overthrows! {batter} finishes with {result}.",
+  "Misfield at the rope, and {result} for {batter}.",
+  "The throw goes astray and the batters take {result}."
+ ],
+ "four": [
+  "{batter} finds the rope. {result} off {bowler}.",
+  "That races away to the boundary. {result} for {batter}.",
+  "Beautifully timed by {batter}, and it runs {zone}.",
+  "{batter} sends it {zone} and nobody can stop it.",
+  "No need to run. {result} from {batter}.",
+  "{bowler} drops short, and {batter} makes the most of it.",
+  "Pure timing from {batter}, and the ball crosses the rope.",
+  "The fielder chases in vain, and {batter} has {result}.",
+  "{batter} punishes a loose ball from {bowler}.",
+  "That is a cracking shot, rolling away {zone}.",
+  "Into the gap it goes, and {batter} picks up {result}.",
+  "{batter} hits it clean, and the ball bursts past the field.",
+  "Boundary! {batter} is looking in good touch now.",
+  "{batter} takes {result} off {bowler}, and the crowd cheers.",
+  "{batter} stands tall and sends it {zone}.",
+  "The ball goes like a bullet {zone}. {result} for {batter}.",
+  "Lovely shot from {batter}, and the field is split open.",
+  "{batter} gets {result} with a minimum of fuss.",
+  "{bowler} errs in length and {batter} takes full toll.",
+  "Hit with power and it is away. {result} to {batter}.",
+  "A slice of luck, but {batter} will take {result} gladly.",
+  "{batter} leans in, and the ball rolls over the rope.",
+  "That is racing. No chance for the man at the far end of the field.",
+  "Smart batting by {batter}, who picks the gap and gets {result}."
+ ],
+ "four.drive": [
+  "{batter} drives through the line, and it flies {zone}.",
+  "What a drive from {batter}. The ball races away {zone}.",
+  "A flowing drive, and the fielder can only watch.",
+  "{batter} opens the shoulders and drives {zone} for {result}.",
+  "{bowler} overpitches and gets driven {zone}.",
+  "Elegant from {batter}. The drive carries all the way.",
+  "That is a textbook drive, timed to perfection.",
+  "{batter} leans into the drive, and there is {result}."
+ ],
+ "four.cut": [
+  "{batter} cuts hard and it flies away {zone}.",
+  "Short and angled away, and {batter} cuts it for {result}.",
+  "A fierce cut from {batter}, and the field is beaten.",
+  "{bowler} gives width, and {batter} slashes it {zone}.",
+  "{batter} rocks back and cuts for {result}.",
+  "Sharp cutting from {batter}. {result} again."
+ ],
+ "four.pull": [
+  "{batter} pulls it away {zone}, and it races to the rope.",
+  "Short from {bowler}, and {batter} pulls with great power.",
+  "A rasping pull from {batter} brings {result}.",
+  "{batter} swivels and pulls {zone}. {result}.",
+  "{bowler} drops it short and pays for it.",
+  "{batter} hooks well and finds the rope."
+ ],
+ "four.sweep": [
+  "{batter} sweeps it away and it runs to the rope.",
+  "A well-controlled sweep from {batter} brings {result}.",
+  "{batter} goes down and sweeps {zone}. {result}.",
+  "{bowler} is swept away for {result}.",
+  "Brilliantly placed sweep, and the fielders can only follow."
+ ],
+ "four.flick": [
+  "{batter} flicks it off the pads, and it runs {zone}.",
+  "A wristy flick from {batter} brings {result}.",
+  "Off the pads and away. {batter} has {result}.",
+  "{batter} clips it perfectly {zone} for {result}.",
+  "Lovely wrists from {batter}. It races to the rope."
+ ],
+ "four.loft": [
+  "{batter} lofts it over the infield, and it bounces over the rope.",
+  "The shot from {batter} lands just past the fielder. {result}.",
+  "{batter} goes for the big hit and gets {result}.",
+  "Lofted hard, and it drops safe {zone}.",
+  "{batter} heaves it away and the ball finds the gap.",
+  "A powerful hit from {batter}, and it runs past the man."
+ ],
+ "four.edge": [
+  "A thick edge from {batter} runs {zone} for {result}.",
+  "{batter} gets an edge and it flies away. Lucky!",
+  "The ball squirts off the edge and beats the fielder, {result}.",
+  "{bowler} will not like this. An edge that goes for {result}.",
+  "Off the inside part of the bat, and it races away.",
+  "A thin edge that runs away. {result} for {batter}."
+ ],
+ "five.drive": [
+  "A drive from {batter}, and overthrows add up. {result}."
+ ],
+ "six": [
+  "That is gone! {batter} clears the rope with ease.",
+  "{batter} launches {bowler} into the crowd for {result}.",
+  "Massive! {batter} sends it {zone} and over the fence.",
+  "{result} from {batter}, and it lands well beyond the boundary.",
+  "Out of the ground! {batter} has smashed that.",
+  "{batter} clears the field and the rope with room to spare.",
+  "Pure power from {batter}. The ball is gone.",
+  "{bowler} will wince at that. A huge hit from {batter}.",
+  "The crowd catches that. {result} for {batter}.",
+  "{batter} steps out and sends it into the stands.",
+  "A mighty blow! {batter} has cleared the rope.",
+  "{batter} takes on {bowler} and comes out on top. {result}.",
+  "Into the night sky and over the fence. {result} to {batter}.",
+  "{batter} gets full power behind it, and that is {result}.",
+  "{batter} hits it so cleanly that nobody even looks up.",
+  "{result}! {batter} sends the ball sailing {zone}.",
+  "A monster hit from {batter}, and {bowler} can only stare.",
+  "That has gone a long way. {batter} is in full flow.",
+  "{batter} picks the length early and sends it into the crowd.",
+  "Maximum! {batter} gives {bowler} a bad moment.",
+  "A cracking hit by {batter}. Right into the stands.",
+  "{batter} swings through the line and clears the rope.",
+  "The ball sails over the fielder and the rope. {result}.",
+  "{batter} has found the fence with ease. {result}."
+ ],
+ "six.loft": [
+  "{batter} lofts it high and handsome, and it clears the rope.",
+  "A towering hit from {batter}, {zone}, and over the fence.",
+  "{batter} gets under it and sends it into the crowd.",
+  "Lofted with great power, and the fielder can only look up.",
+  "{batter} heaves {bowler} over the rope.",
+  "A huge slog from {batter}, and it goes a long way.",
+  "{batter} goes down the ground and into the stands.",
+  "That is a clean strike. The ball clears the field and the rope."
+ ],
+ "six.pull": [
+  "{batter} pulls it into the stands {zone}.",
+  "Short from {bowler}, and {batter} sends it into the crowd.",
+  "A big pull from {batter} clears the rope easily.",
+  "{batter} hooks it high, and it drops into the stands.",
+  "Pulled with real power, and that is {result}.",
+  "{batter} rocks back and pulls it over the fence."
+ ],
+ "six.drive": [
+  "{batter} drives it flat over the rope.",
+  "A flat drive from {batter} clears the boundary.",
+  "{batter} gets the full face of the bat and sends it {zone}.",
+  "{bowler} overpitches, and it flies over the fence.",
+  "A clean strike from {batter}, and it sails away."
+ ],
+ "six.sweep": [
+  "{batter} sweeps it over the rope with a flat bat.",
+  "A scooped hit from {batter}, and it clears the fence.",
+  "{batter} reverses and finds the stands.",
+  "A bold sweep from {batter}, and the ball lands in the crowd."
+ ],
+ "six.flick": [
+  "{batter} flicks it high, and it just carries the fence.",
+  "A wristy hit from {batter}, and it goes into the stands.",
+  "{batter} gets it off the pads and over the rope."
+ ],
+ "six.cut": [
+  "{batter} cuts it high, and over the rope it goes.",
+  "A powerful cut from {batter} sails into the crowd.",
+  "{batter} slashes hard and the ball clears the fence."
+ ],
+ "six.edge": [
+  "An edge from {batter}, and it flies over the keeper for {result}!",
+  "A thick edge carries all the way. {result} to {batter}.",
+  "{bowler} gets edged, and the ball clears the rope. Fortune for {batter}."
+ ],
+ "wide": [
+  "{bowler} strays down the wrong line. {result}.",
+  "{result} called, and {bowler} has to bowl again.",
+  "That drifts too far. {result}.",
+  "{bowler} loses the line and gives away {result}.",
+  "Too wide, and the umpire signals {result}.",
+  "{batter} watches it go. {result} added.",
+  "An extra ball for {batter}, thanks to {result}.",
+  "{bowler} sprays it, and {result} is the cost.",
+  "A waste of a ball from {bowler}.",
+  "The keeper has to leap, and the umpire signals {result}.",
+  "{bowler} cannot find the line. {result}.",
+  "{result}. The pressure on {bowler} grows.",
+  "That is too far away for {batter} to reach.",
+  "{bowler} will want that back. {result}."
+ ],
+ "noball": [
+  "{bowler} oversteps. {result}, and a free hit follows.",
+  "{result} called! {bowler} has crossed the line.",
+  "Trouble for {bowler}. That is {result}, and the next ball is a free hit.",
+  "The umpire signals {result}. {batter} gets a free hit.",
+  "{bowler} bowls {result} and gives the batters a gift.",
+  "A costly slip by {bowler}. {result}.",
+  "Over the line, and {result} is called.",
+  "{result} from {bowler}. {batter} will be licking their lips.",
+  "{bowler} cannot afford that. {result}.",
+  "{result} is signalled, and the field has to wait.",
+  "{bowler} has overstepped, and the free hit is on.",
+  "That is {result}. The next ball cannot get {batter} out."
+ ],
+ "bye": [
+  "It goes past everyone, and they take {result}.",
+  "{result}. The keeper cannot gather.",
+  "A ball that beats the bat and the keeper: {result}.",
+  "{batter} misses it, but they run {result}.",
+  "{result} from the miss, and the batters keep running.",
+  "The keeper fumbles, and the batters steal {result}.",
+  "Not off the bat, but {result} all the same.",
+  "{bowler} beats {batter}, and {result} comes of it."
+ ],
+ "legbye": [
+  "Off the pad and away. {result}.",
+  "{result}. The ball hits {batter} and runs away.",
+  "It grazes the pad, and they take {result}.",
+  "{result} off the pads, and {batter} cannot complain.",
+  "Not off the bat, but {result} for the side.",
+  "Hit on the pad, and {result} is added to the total.",
+  "{bowler} hits the pad, and the batters run {result}.",
+  "{result} off the body of {batter}."
+ ],
+ "w_bowled": [
+  "Bowled him! {bowler} knocks over {out}.",
+  "{bowler} cleans up {out}. The stumps are shattered.",
+  "Timber! {out} has no answer to that from {bowler}.",
+  "That is a beauty. {out} is bowled.",
+  "{bowler} sneaks through and rattles the stumps.",
+  "The off stump goes cartwheeling. {out} is bowled.",
+  "{out} misses, and {bowler} strikes. Bowled.",
+  "A fantastic delivery from {bowler}, and {out} walks back.",
+  "It is through the gate! {out} is bowled.",
+  "{bowler} has a wicket, and what a ball it was.",
+  "Clean bowled! {out} has been undone by {bowler}.",
+  "{out} played down the wrong line, and {bowler} gets the reward.",
+  "The stumps are in a mess, and {out} must go.",
+  "{bowler} strikes! {out} is dismissed with a peach."
+ ],
+ "w_caught": [
+  "Caught! {fielder} takes it, and {out} has to go.",
+  "{out} holes out, and {fielder} holds on.",
+  "{bowler} gets the wicket as {fielder} takes a good catch.",
+  "That goes up and up, and {fielder} pouches it.",
+  "{out} picks out the fielder, and {bowler} strikes.",
+  "A skier, and {fielder} settles under it. Caught.",
+  "{out} is gone, caught by {fielder}.",
+  "Great catch from {fielder}! {out} departs.",
+  "{bowler} gets what he wanted. {out} is caught.",
+  "{fielder} makes no mistake, and {out} is out.",
+  "A big wicket for {bowler}. {fielder} takes the catch.",
+  "{out} mistimes it, and {fielder} holds the catch.",
+  "The ball goes right to {fielder}, and there is no escape.",
+  "{out} walks back after a good catch from {fielder}."
+ ],
+ "w_caught.loft": [
+  "{out} tries to clear the rope and finds {fielder}.",
+  "Up it goes, and {fielder} takes the catch. {out} is gone.",
+  "{out} swings hard, but {fielder} is waiting.",
+  "A big hit from {out} ends in the hands of {fielder}.",
+  "The ball hangs in the air, and {fielder} takes it safely."
+ ],
+ "w_caught.edge": [
+  "A thin edge from {out}, and the keeper takes it.",
+  "{out} nicks it, and {fielder} holds on.",
+  "{bowler} draws the edge, and the catch is taken.",
+  "Caught behind! {out} feels for it and finds the edge.",
+  "An edge, a dive, a catch. {fielder} does it."
+ ],
+ "w_caught.pull": [
+  "{out} pulls it in the air, and {fielder} takes it.",
+  "A pull that goes too high, and {fielder} holds.",
+  "{out} hooks it, and the fielder at the rope holds on.",
+  "Short from {bowler}, and {out} finds the fielder."
+ ],
+ "w_caught.drive": [
+  "{out} drives in the air, and {fielder} gets low to take it.",
+  "A drive that does not stay down, and {fielder} catches it.",
+  "{out} drives to the fielder, and {bowler} has his man."
+ ],
+ "w_lbw": [
+  "Plumb in front! {out} is given out lbw.",
+  "{bowler} traps {out} on the pads.",
+  "The finger goes up. {out} is lbw.",
+  "That looks out, and the umpire agrees. {out} departs.",
+  "{out} is trapped in front, and {bowler} celebrates.",
+  "A big appeal, and the umpire raises the finger.",
+  "{bowler} gets it to nip back, and {out} is lbw.",
+  "{out} misses, and the ball hits the pad. Out.",
+  "No bat on that ball, and {out} walks.",
+  "{bowler} strikes with a full ball on the pads.",
+  "A good lbw shout, and the umpire says yes.",
+  "{out} has been done by the length of {bowler}."
+ ],
+ "w_runout": [
+  "Run out! {out} is short of the crease.",
+  "A mix-up in the middle, and {out} pays for it.",
+  "{fielder} hits the stumps, and {out} has to walk.",
+  "Direct hit! {out} is run out.",
+  "Poor running costs {out} the wicket.",
+  "{fielder} throws, and the stumps are broken. Run out.",
+  "{out} is sent back too late, and the bails are off.",
+  "A brilliant piece of fielding from {fielder}. {out} is run out.",
+  "{out} falls to a sharp throw from {fielder}.",
+  "The run-out is on, and {out} is short.",
+  "A terrible mix-up, and {out} is the batter to go.",
+  "{fielder} swoops, throws, and there is a wicket."
+ ],
+ "w_stumped": [
+  "Stumped! {out} is beaten and the keeper does the rest.",
+  "{out} comes down the track and is stumped.",
+  "Quick work by the keeper. {out} is out of the crease.",
+  "{bowler} lures {out} out, and the bails are off.",
+  "{out} misses it, and the keeper whips off the bails.",
+  "A smart stumping, and {bowler} has the wicket.",
+  "{out} is stranded, and the keeper does not miss.",
+  "{out} goes for the big shot, misses, and the keeper pounces.",
+  "Lightning hands behind the stumps. {out} is gone.",
+  "{bowler} strikes with the keeper doing the work."
+ ],
+ "flag.fifty": [
+  "That brings up {milestone} for {batter}. Well played!",
+  "{batter} gets {milestone}, and the dugout applauds.",
+  "A good knock from {batter}, who reaches {milestone}.",
+  "{batter} raises the bat. {milestone} off a good innings.",
+  "{milestone} for {batter}, and the crowd is on its feet.",
+  "{batter} reaches {milestone} with {result} {zone}.",
+  "A milestone for {batter}. {milestone} and still going.",
+  "Well earned by {batter}. {milestone} against {bowler}."
+ ],
+ "flag.hundred": [
+  "{milestone}! {batter} writes his name into this match.",
+  "{batter} gets {milestone}, and the ground rises.",
+  "A superb knock. {milestone} for {batter}.",
+  "{batter} has {milestone} and the crowd goes wild.",
+  "What an innings. {milestone} for {batter}.",
+  "{batter} reaches {milestone} off {bowler}, and the applause rings out.",
+  "A special day for {batter}. {milestone} in style."
+ ],
+ "flag.hattrick": [
+  "{bowler} is on a roll, and the ground goes quiet.",
+  "Another wicket for {bowler}, and the fans are on their feet.",
+  "{bowler} is flying here. Wicket after wicket.",
+  "Unbelievable from {bowler}. They keep falling.",
+  "{bowler} has the crowd roaring, and {out} is the latest to go.",
+  "What a spell from {bowler}. Yet another wicket falls.",
+  "Wicket again for {bowler}, and the batting side is in shock.",
+  "{bowler} cannot be stopped. {out} is gone, and the field mobs him."
+ ],
+ "flag.win": [
+  "That is the game! {batter} finishes it for the chasing side.",
+  "{batter} gets them over the line, and it is a win.",
+  "A superb chase, finished by {batter}.",
+  "The target is reached, and the dugout empties in joy.",
+  "Victory for the chasing side, sealed by {batter}.",
+  "{batter} wins it! The chase is complete.",
+  "{bowler} cannot stop it. The chase is done.",
+  "What a finish. {batter} sends them home winners."
+ ],
+ "flag.freehit": [
+  "Free hit, and {batter} gets {result}.",
+  "{batter} makes use of the free hit and gets {result}.",
+  "Nothing can get {batter} out on this free hit.",
+  "{bowler} pays for the no-ball, as {batter} gets {result} {zone}.",
+  "The free hit is here, and {batter} takes {result}.",
+  "A free hit, a free swing for {batter}.",
+  "{bowler} has to bowl it again, and {batter} makes the most of it.",
+  "No risk for {batter} on this free hit."
+ ]
+}

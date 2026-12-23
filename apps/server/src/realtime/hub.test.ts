@@ -75,6 +75,18 @@ describe("join, then read, then drain the queue", () => {
   });
 });
 
+describe("commentary", () => {
+  it("a joining fan gets the lines for the last two balls after the missed balls, once", async () => {
+    const { room, feed } = await setup(10);
+    for (const seq of [7, 8, 9, 10]) feed.noteCommentary(seq, JSON.stringify({ type: "commentary", ballSeq: seq, text: `line ${seq}` }));
+    const got: string[] = [];
+    const ws = { readyState: WebSocket.OPEN, bufferedAmount: 0, send: (b: Buffer) => { const m = JSON.parse(b.toString()); got.push(m.type === "ball" ? `ball ${m.seq}` : `line ${m.ballSeq}`); } };
+    const c: Client = { ws: ws as unknown as WebSocket, seat: 0, state: "catching_up", queue: [], lastSent: 8, alive: true };
+    await room.attach(c, 8);
+    expect(got).toEqual(["ball 9", "ball 10", "line 9", "line 10"]);
+  });
+});
+
 describe("feed", () => {
   it("fills a gap from the store before the next ball, keeping order", async () => {
     const all = Array.from({ length: 10 }, (_, i) => ball(i + 1));

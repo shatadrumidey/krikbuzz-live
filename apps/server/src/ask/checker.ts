@@ -1,3 +1,4 @@
+import { forbiddenIn, squadWords } from "@krikbuzz/commentary";
 import type { Teams } from "@krikbuzz/engine";
 
 export const MAX_SENTENCE_CHARS = 240;
@@ -33,23 +34,7 @@ export const VARIANTS: Record<string, Record<string, Spec>> = {
   cannot_answer: { default: { required: [] } },
 };
 
-const NUMBER_WORDS = new Set([
-  "zero", "nil", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
-  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy",
-  "eighty", "ninety", "hundred", "thousand", "million", "century", "ton", "duck", "hattrick", "hat-trick", "couple", "dozen",
-  "single", "singles", "double", "doubles", "triple", "twice", "thrice", "once", "pair", "both", "half", "score-card",
-]);
-
 const SLOT = /\{([a-z0-9_]+)\}/g;
-
-export function squadWords(teams: Teams): Set<string> {
-  const out = new Set<string>();
-  for (const t of teams) {
-    for (const w of t.name.split(/\s+/)) out.add(w.toLowerCase());
-    for (const p of t.players) for (const w of p.split(/[\s.]+/)) if (w.length > 1) out.add(w.toLowerCase());
-  }
-  return out;
-}
 
 export type CheckResult = { ok: true } | { ok: false; reason: string };
 
@@ -65,10 +50,7 @@ export function checkSentence(tool: string, variant: string, sentence: string, t
   const text = sentence.replace(SLOT, " ");
   if (/\d/.test(text)) return { ok: false, reason: "contains a digit" };
   if (/[{}]/.test(text)) return { ok: false, reason: "stray brace" };
-  const squad = squadWords(teams);
-  for (const w of text.toLowerCase().split(/[^a-z-]+/).filter(Boolean)) {
-    if (NUMBER_WORDS.has(w) || NUMBER_WORDS.has(w.replace(/-/g, ""))) return { ok: false, reason: `number word "${w}"` };
-    if (squad.has(w)) return { ok: false, reason: `squad name "${w}"` };
-  }
+  const bad = forbiddenIn(text, squadWords(teams));
+  if (bad) return { ok: false, reason: bad };
   return { ok: true };
 }

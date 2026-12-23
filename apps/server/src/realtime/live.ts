@@ -34,6 +34,10 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
       return;
     }
     if (channel.startsWith("events:")) {
+      try {
+        const m = JSON.parse(message) as { type?: string; ballSeq?: number };
+        if (m.type === "commentary" && typeof m.ballSeq === "number") feeds.get(channel.slice("events:".length))?.noteCommentary(m.ballSeq, message);
+      } catch { /* the broadcast below still goes out */ }
       hub.rooms.get(channel.slice("events:".length))?.broadcast(message);
       return;
     }

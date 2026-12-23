@@ -60,6 +60,7 @@ export class Room {
     }
     for (const e of c.queue) if (e.seq > c.lastSent) { sendBuf(c, e.buf); c.lastSent = e.seq; } // 4. queue, no repeats
     c.queue = [];
+    for (const buf of this.feed.recentCommentary()) sendBuf(c, buf); // same tick as going live, so none can slip between
     c.state = "live";                            // 5. live
   }
 

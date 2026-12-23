@@ -2,8 +2,9 @@ import { randomInt } from "node:crypto";
 import { and, asc, desc, eq, sql as dsql } from "drizzle-orm";
 import type { Ball } from "@krikbuzz/shared";
 import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, replay } from "@krikbuzz/engine";
-import { type Db, balls as ballsTable, matchRuns, overs, scoringStatements, topLeaders } from "@krikbuzz/db";
+import { type Db, balls as ballsTable, commentary, lineLibrary, matchRuns, overs, scoringStatements, topLeaders } from "@krikbuzz/db";
 import { bucketOf } from "@krikbuzz/shared";
+import { LinePicker, type Library, buildLibrary } from "@krikbuzz/commentary";
 import type { Sql } from "postgres";
 import type { Redis } from "ioredis";
 import { BALL_INTERVAL_MS } from "./config.js";
@@ -26,6 +27,8 @@ export class MatchLoop {
   private seq = 0;
   private stopped = false;
   private startedAt = Date.now();
+  private runBalls: EngineBall[] = [];
+  private picker = new LinePicker(buildLibrary(DEFAULT_TEAMS));
 
   constructor(
     private matchId: string,
@@ -40,6 +43,7 @@ export class MatchLoop {
 
   /** Rebuild from the saved balls of the live run, or begin a new run. */
   async init(): Promise<void> {
+    await this.loadLines();
     const [last] = await this.db.select({ seq: ballsTable.seq }).from(ballsTable)
       .where(eq(ballsTable.matchId, this.matchId)).orderBy(desc(ballsTable.seq)).limit(1);
     this.seq = last?.seq ?? 0;
@@ -52,6 +56,7 @@ export class MatchLoop {
         .orderBy(asc(ballsTable.seq));
       this.runId = live.runId;
       const engineBalls = rows.map((r) => r.payload as EngineBall);
+      this.runBalls = engineBalls;
       this.state = engineBalls.length
         ? replay(engineBalls, DEFAULT_TEAMS, randomSeed())
         : newMatch(DEFAULT_TEAMS, randomSeed());
@@ -60,6 +65,18 @@ export class MatchLoop {
       return;
     }
     await this.db.transaction((tx) => this.beginRun(tx));
+  }
+
+  /** Extra lines added by the line-library script. The built-in lines always work without them. */
+  private async loadLines(): Promise<void> {
+    try {
+      const rows = await this.db.select({ situation: lineLibrary.situation, template: lineLibrary.template }).from(lineLibrary);
+      const extra: Library = {};
+      for (const r of rows) (extra[r.situation] ??= []).push(r.template);
+      this.picker = new LinePicker(buildLibrary(DEFAULT_TEAMS, extra));
+    } catch (err) {
+      this.log(`${this.matchId}: could not read extra lines: ${(err as Error).message}`);
+    }
   }
 
   /** Start the next run: activate a pending one (admin asked for fresh) or create one. */
@@ -82,6 +99,7 @@ export class MatchLoop {
       .onConflictDoNothing();
     this.runId = runId;
     this.state = newMatch(DEFAULT_TEAMS, randomSeed());
+    this.runBalls = [];
     this.log(`${this.matchId}: run ${runId} begins`);
   }
 
@@ -117,6 +135,7 @@ export class MatchLoop {
     const ball: Ball = {
       type: "ball", matchId: this.matchId, seq, runId: this.runId, ...engineBall, bowledAt: new Date().toISOString(),
     };
+    const line = this.picker.pick(engineBall, this.runBalls);
     let nextRunState: State | null = null;
     const scoredRunId = this.runId;
     await this.db.transaction(async (tx) => {
@@ -124,6 +143,7 @@ export class MatchLoop {
         matchId: this.matchId, seq, runId: this.runId, innings: ball.innings, over: ball.over,
         payload: engineBall, bowledAt: new Date(ball.bowledAt),
       });
+      await tx.insert(commentary).values({ matchId: this.matchId, ballSeq: seq, text: line.text, source: "library" });
       if (ball.ballInOver === 1) {
         await tx.update(overs).set({ status: "locked" }).where(and(
           eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.innings, ball.innings),
@@ -152,8 +172,10 @@ export class MatchLoop {
       }
     });
     this.seq = seq;
-    if (!nextRunState) this.state = state;
+    if (!nextRunState) { this.state = state; this.runBalls.push(engineBall); }
     await this.redis.publish(channel(this.matchId), JSON.stringify(ball));
+    await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "commentary", ballSeq: seq, text: line.text }))
+      .catch((err: Error) => this.log(`${this.matchId}: commentary not published: ${err.message}`));
     if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     return ball;
   }
