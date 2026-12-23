@@ -11,3 +11,4 @@ audio
 .claude/settings.local.json
 *.pdf
 .server.log
+crowd/users.json

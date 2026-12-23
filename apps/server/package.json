@@ -9,7 +9,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "test": "vitest run --passWithNoTests",
-    "drill:redis": "tsx --env-file=../../.env scripts/redis-drill.ts"
+    "drill:redis": "tsx --env-file=../../.env scripts/redis-drill.ts",
+    "crowd:users": "tsx --env-file=../../.env scripts/make-crowd-users.ts"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",
