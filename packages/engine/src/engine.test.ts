@@ -118,7 +118,9 @@ describe("rules", () => {
   });
 });
 
-describe("properties over 1,000 random matches", () => {
+// pnpm check runs 200 matches to stay fast; pnpm test:full (and CI) runs all 1,000.
+const MATCHES = process.env.FULL_MATCHES === "1" ? 1000 : 200;
+describe(`properties over ${MATCHES} random matches`, () => {
   it("every match adds up, obeys bowling limits and replays exactly", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 2_000_000_000 }), (seed) => {
@@ -142,7 +144,7 @@ describe("properties over 1,000 random matches", () => {
         expect(playMatch(DEFAULT_TEAMS, seed)).toEqual(balls);
         return true;
       }),
-      { numRuns: 1000 },
+      { numRuns: MATCHES },
     );
   }, 60_000);
 

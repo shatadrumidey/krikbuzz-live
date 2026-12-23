@@ -13,6 +13,7 @@
     "factory": "pnpm --filter @krikbuzz/worker factory",
     "test:db": "pnpm -r --no-bail test:db",
     "drill:redis": "pnpm --filter @krikbuzz/server drill:redis",
-    "crowd:users": "pnpm --filter @krikbuzz/server crowd:users"
+    "crowd:users": "pnpm --filter @krikbuzz/server crowd:users",
+    "test:full": "pnpm --filter @krikbuzz/engine test:full"
   }
 }

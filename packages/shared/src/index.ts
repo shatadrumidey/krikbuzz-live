@@ -169,16 +169,17 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     latestSeq: z.number().int(), serverTime: z.number(),
   }),
   ballSchema,
-  z.object({ type: z.literal("commentary"), ballSeq: z.number().int(), text: z.string() }),
+  // `at` is the server time (ms) the event belongs to. TV Sync holds each message until `at` plus the fan's delay.
+  z.object({ type: z.literal("commentary"), ballSeq: z.number().int(), text: z.string(), at: z.number().optional() }),
   z.object({
     type: z.literal("over_result"), runId: z.number().int(), innings: z.number().int(),
-    over: z.number().int(), runs: z.number().int(), bucket: bucketSchema,
+    over: z.number().int(), runs: z.number().int(), bucket: bucketSchema, at: z.number().optional(),
   }),
-  z.object({ type: z.literal("leaderboard"), leaders: z.array(leaderSchema) }),
+  z.object({ type: z.literal("leaderboard"), leaders: z.array(leaderSchema), at: z.number().optional() }),
   z.object({ type: z.literal("chat_batch"), messages: z.array(chatMessageSchema), hidden: z.number().int() }),
   z.object({
     type: z.literal("summary"), runId: z.number().int(), innings: z.number().int(),
-    highlights: z.array(z.string()),
+    highlights: z.array(z.string()), at: z.number().optional(),
   }),
   z.object({
     type: z.literal("recap"), runId: z.number().int(), innings: z.number().int(), over: z.number().int(),

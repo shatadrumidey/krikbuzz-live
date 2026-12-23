@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:full": "node -e \"process.env.FULL_MATCHES='1';require('child_process').execSync('npx vitest run',{stdio:'inherit',env:process.env})\""
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -205,7 +205,7 @@ export class MatchLoop {
       this.log(`${this.matchId}: redis publish failed (${err.message}); servers will read it from Postgres`);
     });
     await publish(channel(this.matchId), ball);
-    await publish(eventsChannel(this.matchId), { type: "commentary", ballSeq: seq, text: line.text });
+    await publish(eventsChannel(this.matchId), { type: "commentary", ballSeq: seq, text: line.text, at: Date.parse(ball.bowledAt) });
     if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     return ball;
   }
@@ -216,10 +216,10 @@ export class MatchLoop {
       const [row] = await this.db.select({ runs: overs.runs }).from(overs).where(and(
         eq(overs.matchId, this.matchId), eq(overs.runId, runId), eq(overs.innings, ball.innings), eq(overs.over, ball.over)));
       if (!row || row.runs === null) return;
-      const result = { type: "over_result", runId, innings: ball.innings, over: ball.over, runs: row.runs, bucket: bucketOf(row.runs) };
+      const result = { type: "over_result", runId, innings: ball.innings, over: ball.over, runs: row.runs, bucket: bucketOf(row.runs), at: Date.parse(ball.bowledAt) };
       await this.redis.publish(eventsChannel(this.matchId), JSON.stringify(result));
       const leaders = await topLeaders(this.sql, this.matchId, "all", 10);
-      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "leaderboard", leaders }));
+      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "leaderboard", leaders, at: Date.parse(ball.bowledAt) }));
     } catch (err) {
       this.log(`${this.matchId}: could not announce over: ${(err as Error).message}`);
     }
