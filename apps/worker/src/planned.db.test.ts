@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Redis } from "ioredis";
-import { balls, commentary, connect, lineLibrary, matchRuns, plannedBalls, plannedMatches } from "@krikbuzz/db";
+import { balls, commentary, connect, lineLibrary, matchRuns, plannedBalls, plannedMatches, radioClips } from "@krikbuzz/db";
 import { DATABASE_URL } from "./config.js";
 import { createPlannedMatches } from "./factory/planned.js";
 import type { Ask } from "./factory/ai.js";
@@ -36,6 +36,7 @@ afterAll(async () => {
     }
     if (addedTemplates.length) await sql`delete from line_library where template in ${sql(addedTemplates)}`;
     if (plannedIds.length) {
+      await sql`delete from radio_clips where match_id in ${sql(plannedIds)}`;
       await sql`delete from planned_balls where match_id in ${sql(plannedIds)}`;
       await sql`delete from planned_matches where id in ${sql(plannedIds)}`;
     }
@@ -64,6 +65,37 @@ describe.skipIf(!up)("planned matches", () => {
     expect(run!.plannedId).toBe(id);
     expect(run!.isRepeat).toBe(0);
   });
+
+  it("a recap goes out when its over ends and never before, only for overs with a clip, and never in a random match", async () => {
+    const [id] = await createPlannedMatches(db, 1);
+    plannedIds.push(id!);
+    const file = `${"ab".repeat(16)}.opus`;
+    await db.insert(radioClips).values([
+      { matchId: id!, innings: 1, over: 1, file, durationMs: 9000, transcript: "A line.", checkResult: { ok: true } },
+      { matchId: id!, innings: 1, over: 2, file: "", durationMs: 0, transcript: "", checkResult: { ok: false } },
+    ]);
+    const { loop, fake } = newLoop(true, [id!]);
+    await loop.init();
+    const seen: Array<{ type: string; over?: number; audioUrl?: string; seq?: number }> = [];
+    const types = () => fake.published.map((m) => JSON.parse(m) as (typeof seen)[number]);
+    let overOneLast = 0;
+    for (let i = 0; i < 20; i++) {
+      const b = await loop.bowl();
+      if (b.over === 1 && b.overEnd) { overOneLast = b.seq; break; }
+      expect(types().filter((m) => m.type === "recap"), `before the end of over 1, ball ${b.seq}`).toEqual([]);
+    }
+    expect(overOneLast).toBeGreaterThan(0);
+    const recaps = types().filter((m) => m.type === "recap");
+    expect(recaps.length).toBe(1);
+    expect(recaps[0]).toMatchObject({ over: 1, audioUrl: `/audio/radio/${file}`, durationMs: 9000, transcript: "A line." });
+    for (let i = 0; i < 12; i++) await loop.bowl();
+    expect(types().filter((m) => m.type === "recap").length).toBe(1);
+
+    const random = newLoop(false, [id!]);
+    await random.loop.init();
+    for (let i = 0; i < 14; i++) await random.loop.bowl();
+    expect(random.fake.published.map((m) => JSON.parse(m).type)).not.toContain("recap");
+  }, 60_000);
 
   it("plays two matches and a repeat in full, each ball equal to the plan, a line on every ball, repeats marked", async () => {
     const ids = await createPlannedMatches(db, 2);
@@ -124,7 +156,8 @@ describe.skipIf(!up)("planned matches", () => {
     const first = await writeLinesFor({ db, ask: good, matchId: id!, log: () => {} });
     expect(first.calls).toBeGreaterThanOrEqual(8);
     expect(first.calls).toBeLessThanOrEqual(12);
-    expect(first.written).toBeGreaterThan(190);
+    const length = async (m: string) => (await db.select().from(plannedBalls).where(eq(plannedBalls.matchId, m))).length;
+    expect(first.written).toBe(await length(id!));
     const again = await writeLinesFor({ db, ask: good, matchId: id!, log: () => {} });
     expect(again.calls).toBe(0);
     expect(calls).toBe(first.calls);
@@ -137,7 +170,7 @@ describe.skipIf(!up)("planned matches", () => {
     };
     const badRun = await writeLinesFor({ db, ask: bad, matchId: id2!, log: () => {} });
     expect(badRun.written).toBe(0);
-    expect(badRun.fellBack).toBeGreaterThan(190);
+    expect(badRun.fellBack).toBe(await length(id2!));
 
     const [id3] = await createPlannedMatches(db, 1);
     plannedIds.push(id3!);

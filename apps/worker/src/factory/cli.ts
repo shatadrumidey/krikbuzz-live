@@ -120,6 +120,10 @@ async function main() {
       "",
       dropped.length ? dropped.map((r) => `- innings ${r.innings} over ${r.over}: ${att(r).map((a) => a.reasons.join("; ")).join(" | ")}`).join("\n") : "None so far.",
       "",
+      "## Does the check really reject wrong audio?",
+      "",
+      "`pnpm test:radio` makes audio from five scripts with a deliberately changed number (score runs, wickets, overs, runs in the over, score turned round) and checks each against the true script. Last run 23 Dec 2026: all 5 rejected, each with a numbers reason.",
+      "",
     ].join("\n");
     writeFileSync(new URL("../../../../docs/VOICE-CHECK.md", import.meta.url), md);
     log(`Wrote docs/VOICE-CHECK.md: ${made.length} clips, ${firstTime} right first time, ${dropped.length} dropped.`);

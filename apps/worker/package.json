@@ -6,9 +6,10 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "dev": "tsx watch --env-file=../../.env src/index.ts",
-    "test": "vitest run --passWithNoTests --exclude \"**/*.db.test.ts\" --exclude \"**/node_modules/**\"",
+    "test": "vitest run --passWithNoTests --exclude \"**/*.db.test.ts\" --exclude \"**/*.live.test.ts\" --exclude \"**/node_modules/**\"",
     "factory": "tsx --env-file=../../.env src/factory/cli.ts",
-    "test:db": "vitest run --passWithNoTests db.test"
+    "test:db": "vitest run --passWithNoTests db.test",
+    "test:radio": "node --env-file=../../.env node_modules/vitest/vitest.mjs run radio.live"
   },
   "dependencies": {
     "@krikbuzz/ai": "workspace:*",

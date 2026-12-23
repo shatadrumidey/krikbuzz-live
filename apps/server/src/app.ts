@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import compress from "@fastify/compress";
 import cors from "@fastify/cors";
 import Fastify from "fastify";
@@ -6,6 +7,7 @@ import { guard } from "./auth/guard.js";
 import { db, sql } from "./db/client.js";
 import { HttpError } from "./lib/errors.js";
 import type { Live } from "./realtime/live.js";
+import { audioRoutes } from "./routes/audio.js";
 import { authRoutes } from "./routes/auth.js";
 import { askRoutes } from "./routes/ask.js";
 import { chatRoutes } from "./routes/chat.js";
@@ -13,7 +15,9 @@ import { matchRoutes } from "./routes/matches.js";
 import { predictionRoutes } from "./routes/predictions.js";
 import { simulateRoutes } from "./routes/simulate.js";
 
-export async function buildApp(opts: { live?: Live } = {}) {
+const RADIO_DIR = process.env.RADIO_DIR || fileURLToPath(new URL("../../../audio/radio/", import.meta.url));
+
+export async function buildApp(opts: { live?: Live; radioDir?: string } = {}) {
   const app = Fastify({
     trustProxy: true,
     logger: { level: process.env.LOG_LEVEL ?? "info", redact: ["req.headers.authorization"] },
@@ -49,6 +53,7 @@ export async function buildApp(opts: { live?: Live } = {}) {
 
   app.get("/api/health", { config: { public: true } }, async () => ({ status: "ok" }));
   await app.register(authRoutes);
+  await app.register(audioRoutes, { dir: opts.radioDir ?? RADIO_DIR });
   if (opts.live) {
     await app.register(matchRoutes, { live: opts.live });
     await app.register(simulateRoutes, { db });
