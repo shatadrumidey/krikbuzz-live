@@ -11,7 +11,7 @@ export const TOOL_NAMES = [
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 export type Phase = "powerplay" | "middle" | "death";
-export type ToolArgs = { name?: string; name2?: string; over?: number; phase?: Phase; names?: string[] };
+export type ToolArgs = { team?: string; name?: string; name2?: string; over?: number; phase?: Phase; names?: string[] };
 export type ToolCall = { tool: ToolName; args: ToolArgs };
 
 /** The current run's balls, in order, and the two squads. Tools read nothing else. */

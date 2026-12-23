@@ -58,8 +58,12 @@ function battingLine(name: string, balls: Ball[]) {
   return { mine, runs: sum(mine, (b) => b.runsBat) };
 }
 
-export function topScorer(ctx: Ctx): ToolResult {
-  const rows = [...byName(ctx.balls.filter(faced), "striker")].map(([name]) => ({ name, ...battingLine(name, ctx.balls) }));
+const squadOf = (ctx: Ctx, team?: string): ReadonlySet<string> | null =>
+  team ? new Set(ctx.teams.find((t) => t.name === team)?.players ?? []) : null;
+
+export function topScorer(ctx: Ctx, team?: string): ToolResult {
+  const squad = squadOf(ctx, team);
+  const rows = [...byName(ctx.balls.filter(faced), "striker")].filter(([name]) => !squad || squad.has(name)).map(([name]) => ({ name, ...battingLine(name, ctx.balls) }));
   const best = Math.max(0, ...rows.map((r) => r.runs));
   if (best === 0) return { variant: "none", facts: [] };
   const top = rows.filter((r) => r.runs === best).sort((a, b) => a.name.localeCompare(b.name));
@@ -74,8 +78,9 @@ export function topScorer(ctx: Ctx): ToolResult {
   };
 }
 
-export function topWicketTaker(ctx: Ctx): ToolResult {
-  const rows = [...byName(ctx.balls, "bowler")].map(([name, bs]) => ({ name, bs, wk: bs.filter(credited) }));
+export function topWicketTaker(ctx: Ctx, team?: string): ToolResult {
+  const squad = squadOf(ctx, team);
+  const rows = [...byName(ctx.balls, "bowler")].filter(([name]) => !squad || squad.has(name)).map(([name, bs]) => ({ name, bs, wk: bs.filter(credited) }));
   const best = Math.max(0, ...rows.map((r) => r.wk.length));
   if (best === 0) return { variant: "none", facts: [] };
   const top = rows.filter((r) => r.wk.length === best).sort((a, b) => a.name.localeCompare(b.name));
@@ -251,8 +256,8 @@ export function runTool(ctx: Ctx, call: ToolCall): ToolResult {
   const a = call.args;
   switch (call.tool) {
     case "score": return score(ctx);
-    case "top_scorer": return topScorer(ctx);
-    case "top_wicket_taker": return topWicketTaker(ctx);
+    case "top_scorer": return topScorer(ctx, call.args.team);
+    case "top_wicket_taker": return topWicketTaker(ctx, call.args.team);
     case "batter": return a.name ? batter(ctx, a.name) : { variant: "cannot", facts: [] };
     case "bowler": return a.name ? bowler(ctx, a.name) : { variant: "cannot", facts: [] };
     case "over_summary": return overSummary(ctx, a.over);

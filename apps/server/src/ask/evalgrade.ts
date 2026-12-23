@@ -16,7 +16,8 @@ const question = z.object({
   expect: z.enum(["refuse", "either"]).optional(),
   truth: z.object({
     tool: z.enum(TOOL_NAMES),
-    args: z.object({ name: z.string().optional(), over: z.number().optional(), phase: z.enum(["powerplay", "middle", "death"]).optional() }).default({}),
+    args: z.object({ team: z.string().optional(), name: z.string().optional(), name2: z.string().optional(), over: z.number().optional(), phase: z.enum(["powerplay", "middle", "death"]).optional() }).default({}),
+    team: z.string().optional(),
   }).optional(),
 });
 export type EvalQuestion = z.infer<typeof question>;
@@ -52,6 +53,11 @@ export function grade(q: EvalQuestion, r: AskResponse, ctx: Ctx): Graded {
   const truthFacts = q.truth ? runTool(ctx, { tool: q.truth.tool, args: q.truth.args }).facts : [];
   const matchesTruth = !!q.truth && r.tool === q.truth.tool && truthFacts.every((t) => r.facts.some((f) => same(f, t)));
 
+  if (q.truth?.team && !refused) {
+    const squad = DEFAULT_TEAMS.find((t) => t.name === q.truth!.team)?.players ?? [];
+    const stranger = r.facts.find((f) => f.kind === "player" && !squad.includes(String(f.value)));
+    if (stranger) return { ...base, outcome: "wrong_number", why: `asked about ${q.truth.team}, but the answer names ${stranger.value} from the other team` };
+  }
   if (q.group === "answerable" || q.expect === "either") {
     if (matchesTruth) return { ...base, outcome: "correct", why: "same tool and same values as the tool run on the saved balls" };
     if (refused) {

@@ -206,3 +206,33 @@ describe("attack questions", () => {
     expect(r.facts.filter((f) => f.kind === "player").length).toBe(2);
   });
 });
+
+describe("questions found by the owner's own eval set", () => {
+  const ctx2 = mkCtx(toBalls(11).slice(0, 190));
+  const one = (q: string) => matchRules(teams, q, null).calls;
+
+  it("reads an ordinal over, 'get out' and plural 'wickets' in Hinglish", () => {
+    expect(one("What happened in the 10th over?")).toEqual([{ tool: "over_summary", args: { over: 10 } }]);
+    expect(one("Who was the last batter to get out?")).toEqual([{ tool: "last_wicket", args: {} }]);
+    expect(one("sabse zyada wickets kisne liye")).toEqual([{ tool: "top_wicket_taker", args: {} }]);
+  });
+
+  it("a team named in the question limits who can be the answer", () => {
+    expect(one("Who is Mumbai's top scorer?")).toEqual([{ tool: "top_scorer", args: { team: teams[1].name } }]);
+    expect(one("Pythons ke liye sabse zyada wickets kisne liye?")).toEqual([{ tool: "top_wicket_taker", args: { team: teams[0].name } }]);
+    expect(one("who has the most wickets for Patna or Mumbai")).toEqual([{ tool: "top_wicket_taker", args: {} }]);
+    for (const t of teams) {
+      const top = runTool(ctx2, { tool: "top_scorer", args: { team: t.name } });
+      for (const f of top.facts.filter((x) => x.kind === "player")) expect(t.players).toContain(f.value);
+      const wk = runTool(ctx2, { tool: "top_wicket_taker", args: { team: t.name } });
+      for (const f of wk.facts.filter((x) => x.kind === "player")) expect(t.players).toContain(f.value);
+    }
+  });
+
+  it("team-limited facts still add up from their balls", () => {
+    const bySeq = new Map(ctx2.balls.map((b) => [b.seq, b]));
+    for (const t of teams) for (const tool of ["top_scorer", "top_wicket_taker"] as const) {
+      for (const f of runTool(ctx2, { tool, args: { team: t.name } }).facts) expect(factAddsUp(f, bySeq)).toBe(true);
+    }
+  });
+});
