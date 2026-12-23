@@ -11,6 +11,7 @@ export const STT_CREDITS_PER_SECOND = 2;
 const TTS_TIMEOUT_MS = 60_000;
 const STT_TIMEOUT_MS = 60_000;
 const KEYWORD_BOOST = 3;
+const TURN_PAUSE = '<break time="0.4s"/> ';
 
 export class LimitError extends Error {}
 
@@ -33,7 +34,8 @@ export async function synthesize(key: string, lines: ScriptLine[]): Promise<Buff
       if (!parsed.success) return fail(new Error("unreadable message from Gradium"));
       const m = parsed.data;
       if (m.type === "ready") {
-        for (const l of lines) ws.send(JSON.stringify({ type: "text", text: l.text, speaker_id: l.speaker }));
+        // A short pause when the speaker changes, so the second voice does not start on top of the first one's last words.
+        lines.forEach((l, i) => ws.send(JSON.stringify({ type: "text", text: (i > 0 && lines[i - 1]!.speaker !== l.speaker ? TURN_PAUSE : "") + l.text, speaker_id: l.speaker })));
         ws.send(JSON.stringify({ type: "end_of_stream" }));
       } else if (m.type === "audio" && m.audio) chunks.push(Buffer.from(m.audio, "base64"));
       else if (m.type === "error") fail(/limit|quota|too many|429|credit/i.test(m.message ?? "") ? new LimitError(m.message) : new Error(m.message ?? "Gradium error"));
