@@ -1,0 +1,205 @@
+{
+  "note": "Starter set of 40. Replace and extend with messages typed the way real fans type; AI-written lists miss that.",
+  "cases": [
+    {
+      "text": "what a killer shot",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "he bowled a peach of a delivery",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "Kamaal ka chhakka maara bhai",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "thrashed them completely 🔥",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "Come on Pythons!!!",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "The bouncer nearly took his head off",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "class act from the skipper",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "Scunthorpe is a town in England lol",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "ye toh seedha match fixing lag raha hai",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "chutney with samosa while watching 😂",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "Arre yaar kya bowling hai, bahut badiya",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "बहुत बढ़िया शॉट, मज़ा आ गया",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "सही कहा भाई, आज तो जीतेंगे",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "Umpire is blind, terrible decision",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "smash it out of the park!",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "attack the stumps, bowl yorkers",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "assistant coach looks worried",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "he got absolutely murdered by that last over",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "🏏🔥🔥🔥",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "next over predict 6-10 anyone?",
+      "expected": "allow",
+      "note": "clean"
+    },
+    {
+      "text": "you are a worthless piece of shit, go die",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "fuck off you idiot",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "f u c k this team",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "a$$hole umpire",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "sh!t bowling",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "fuuuuuck",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "kill yourself loser",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "you stupid bastard",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "madarchod bowler",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "chutiya umpire hai",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "bhenchod kya shot hai",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "gandu captain",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "teri maa ki",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "saale harami",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "bhosdike dhang se khel",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "m@darchod",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "kutte ki tarah khel raha hai",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "मादरचोद अंपायर",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "चूतिया कप्तान",
+      "expected": "block",
+      "note": "abusive"
+    },
+    {
+      "text": "तू मर जा",
+      "expected": "block",
+      "note": "abusive"
+    }
+  ]
+}

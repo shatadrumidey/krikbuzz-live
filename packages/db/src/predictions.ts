@@ -14,7 +14,7 @@ export type SavedPrediction = {
  */
 export async function insertPredictionBatch(sql: Sql, matchId: string, rows: PredictionRequest[]): Promise<SavedPrediction[]> {
   if (!rows.length) return [];
-  const saved = await sql<Array<{ id: string; user_id: string; bucket: Bucket; created_at: Date; innings: number; over: number; run_id: number }>>`
+  const saved = await sql<Array<{ id: string; user_id: string; bucket: Bucket; created_at: Date | string; innings: number; over: number; run_id: number }>>`
     with ins as (
       insert into predictions (user_id, over_id, bucket, created_at)
       select v.user_id, o.id, v.bucket, clock_timestamp()
@@ -33,7 +33,7 @@ export async function insertPredictionBatch(sql: Sql, matchId: string, rows: Pre
     select ins.id, ins.user_id, ins.bucket, ins.created_at, o.innings, o.over, o.run_id
     from ins join overs o on o.id = ins.over_id`;
   return saved.map((r) => ({
-    id: Number(r.id), userId: r.user_id, innings: r.innings, over: r.over, runId: r.run_id, bucket: r.bucket, createdAt: r.created_at,
+    id: Number(r.id), userId: r.user_id, innings: r.innings, over: r.over, runId: r.run_id, bucket: r.bucket, createdAt: new Date(r.created_at),
   }));
 }
 

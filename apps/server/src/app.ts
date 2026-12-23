@@ -7,6 +7,7 @@ import { db, sql } from "./db/client.js";
 import { HttpError } from "./lib/errors.js";
 import type { Live } from "./realtime/live.js";
 import { authRoutes } from "./routes/auth.js";
+import { chatRoutes } from "./routes/chat.js";
 import { matchRoutes } from "./routes/matches.js";
 import { predictionRoutes } from "./routes/predictions.js";
 import { simulateRoutes } from "./routes/simulate.js";
@@ -50,6 +51,7 @@ export async function buildApp(opts: { live?: Live } = {}) {
   if (opts.live) {
     await app.register(matchRoutes, { live: opts.live });
     await app.register(simulateRoutes, { db });
+    await app.register(chatRoutes, { sql, live: opts.live });
     await app.register(predictionRoutes, { sql, matchIds: [...opts.live.feeds.keys()] });
   }
   return app;

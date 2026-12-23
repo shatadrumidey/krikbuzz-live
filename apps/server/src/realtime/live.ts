@@ -3,11 +3,13 @@ import type { Db } from "@krikbuzz/db";
 import { REDIS_URL, SEAT_BASE } from "../config.js";
 import { dbStore } from "./dbstore.js";
 import { MatchFeed, toEntry } from "./feed.js";
+import { ChatFanout } from "../chat/fanout.js";
 import { Hub } from "./hub.js";
+import type { ChatMessage } from "@krikbuzz/shared";
 
 export const MATCH_IDS = ["demo", "lab"] as const;
 
-export type Live = { feeds: Map<string, MatchFeed>; hub: Hub; stop: () => Promise<void> };
+export type Live = { feeds: Map<string, MatchFeed>; hub: Hub; chat: Map<string, ChatFanout>; stop: () => Promise<void> };
 
 export async function startLive(db: Db, log: (m: string) => void): Promise<Live> {
   const store = dbStore(db);
@@ -19,12 +21,18 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
     feeds.set(id, feed);
   }
   const hub = new Hub([...feeds.values()], SEAT_BASE, log);
+  const chat = new Map<string, ChatFanout>();
+  for (const id of MATCH_IDS) chat.set(id, new ChatFanout((json) => hub.rooms.get(id)?.broadcast(json)));
 
   // Redis can drop a message or go away. The feed fills gaps from Postgres either way.
   const sub = new Redis(REDIS_URL, { maxRetriesPerRequest: null });
   sub.on("error", () => {});
-  await sub.subscribe(...MATCH_IDS.flatMap((id) => [`match:${id}`, `events:${id}`])).catch(() => {});
+  await sub.subscribe(...MATCH_IDS.flatMap((id) => [`match:${id}`, `events:${id}`, `chat:${id}`])).catch(() => {});
   sub.on("message", (channel, message) => {
+    if (channel.startsWith("chat:")) {
+      try { chat.get(channel.slice("chat:".length))?.push(JSON.parse(message) as ChatMessage); } catch { /* ignore */ }
+      return;
+    }
     if (channel.startsWith("events:")) {
       hub.rooms.get(channel.slice("events:".length))?.broadcast(message);
       return;
@@ -37,8 +45,9 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
     } catch { /* ignore a bad message */ }
   });
   return {
-    feeds, hub,
+    feeds, hub, chat,
     stop: async () => {
+      for (const c of chat.values()) c.stop();
       await hub.drain();
       for (const f of feeds.values()) f.stopPolling();
       sub.disconnect();

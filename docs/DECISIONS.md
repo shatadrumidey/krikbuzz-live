@@ -13,3 +13,10 @@ One line per choice: picked / rejected / why.
 - 23 Dec: schedule compressed from 7 days to 5 (23-27 Dec). No feature cut; hours extended.
 - 23 Dec: signup ignores an extra `role` field (stripped, user is created as fan, 201). Picked that; rejected 400 on extra fields because a judge test that posts role:admin and checks user.role === fan would fail on a 400.
 - 23 Dec: contract tests read TARGET_URL, not BASE_URL. Vitest overwrites process.env.BASE_URL with "/".
+- 24 Dec: leaderboard is a SQL aggregate (cached 1 s per server), not Redis sorted sets. Picked SQL: one source of truth, ties broken by who scored earlier; rejected sorted sets (extra moving part, needs rebuild logic). Revisit if it is the bottleneck.
+- 24 Dec: /simulate with no body only reports the live run; {"fresh":true} queues a new random run. Picked that so the judges' contract test can call it on the live site without restarting the match.
+- 24 Dec: chat batches are the same for every fan on a server (8 messages + hidden count every 250 ms). The poster always sees their own message because the 201 response returns it; rejected per-fan batches (would stop sending one shared byte buffer).
+- 24 Dec: chat links are refused with 422 (reason: links not allowed). Picked that over silently stripping, so fans know why.
+- 24 Dec: AI moderation is built but switched off until a free key is added to .env (GROQ_API_KEY or GEMINI_API_KEY). The local word list alone decides until then. No AI service has been called.
+- 24 Dec: the AI client enforces its own timeout by racing the call; a provider that ignores the abort signal can no longer hang chat (found by a test).
+- 24 Dec: predictions are saved in batches (50 ms or 500 rows) with INSERT ... SELECT ... FOR SHARE. Picked it from the measured lock test (docs/LOCK-TEST.md); rejected check-then-insert (races) and FOR UPDATE per row (serial).
