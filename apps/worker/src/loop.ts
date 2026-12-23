@@ -1,0 +1,183 @@
+import { randomInt } from "node:crypto";
+import { and, asc, desc, eq, sql as dsql } from "drizzle-orm";
+import type { Ball } from "@krikbuzz/shared";
+import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, replay } from "@krikbuzz/engine";
+import { type Db, balls as ballsTable, matchRuns, overs } from "@krikbuzz/db";
+import type { Redis } from "ioredis";
+import { BALL_INTERVAL_MS } from "./config.js";
+
+export const channel = (matchId: string) => `match:${matchId}`;
+const randomSeed = () => randomInt(1, 2_000_000_000);
+
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** The over that opens when `ball` locks its own over. */
+export function overToOpen(ball: Pick<Ball, "innings" | "over">): { innings: 1 | 2; over: number } | null {
+  if (ball.over < 20) return { innings: ball.innings, over: ball.over + 1 };
+  return ball.innings === 1 ? { innings: 2, over: 1 } : null;
+}
+
+export class MatchLoop {
+  private state!: State;
+  private runId = 0;
+  private seq = 0;
+  private stopped = false;
+  private startedAt = Date.now();
+
+  constructor(
+    private matchId: string,
+    private db: Db,
+    private redis: Redis,
+    private log: (msg: string) => void,
+    private opts: { maxMs?: number } = {},
+  ) {}
+
+  stop() { this.stopped = true; }
+
+  /** Rebuild from the saved balls of the live run, or begin a new run. */
+  async init(): Promise<void> {
+    const [last] = await this.db.select({ seq: ballsTable.seq }).from(ballsTable)
+      .where(eq(ballsTable.matchId, this.matchId)).orderBy(desc(ballsTable.seq)).limit(1);
+    this.seq = last?.seq ?? 0;
+    const [live] = await this.db.select().from(matchRuns)
+      .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.status, "live")))
+      .orderBy(desc(matchRuns.runId)).limit(1);
+    if (live) {
+      const rows = await this.db.select({ payload: ballsTable.payload }).from(ballsTable)
+        .where(and(eq(ballsTable.matchId, this.matchId), eq(ballsTable.runId, live.runId)))
+        .orderBy(asc(ballsTable.seq));
+      this.runId = live.runId;
+      const engineBalls = rows.map((r) => r.payload as EngineBall);
+      this.state = engineBalls.length
+        ? replay(engineBalls, DEFAULT_TEAMS, randomSeed())
+        : newMatch(DEFAULT_TEAMS, randomSeed());
+      this.log(`${this.matchId}: resumed run ${this.runId} with ${rows.length} balls`);
+      if (this.state.done) await this.db.transaction((tx) => this.beginRun(tx));
+      return;
+    }
+    await this.db.transaction((tx) => this.beginRun(tx));
+  }
+
+  /** Start the next run: activate a pending one (admin asked for fresh) or create one. */
+  private async beginRun(tx: Tx): Promise<void> {
+    const [pending] = await tx.select().from(matchRuns)
+      .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.status, "pending")))
+      .orderBy(asc(matchRuns.runId)).limit(1);
+    let runId: number;
+    if (pending) {
+      runId = pending.runId;
+      await tx.update(matchRuns).set({ status: "live", startedAt: new Date() })
+        .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.runId, runId)));
+    } else {
+      const [max] = await tx.select({ m: dsql<number>`coalesce(max(${matchRuns.runId}), 0)` }).from(matchRuns)
+        .where(eq(matchRuns.matchId, this.matchId));
+      runId = (max?.m ?? 0) + 1;
+      await tx.insert(matchRuns).values({ matchId: this.matchId, runId, status: "live" });
+    }
+    await tx.insert(overs).values({ matchId: this.matchId, runId, innings: 1, over: 1, status: "open" })
+      .onConflictDoNothing();
+    this.runId = runId;
+    this.state = newMatch(DEFAULT_TEAMS, randomSeed());
+    this.log(`${this.matchId}: run ${runId} begins`);
+  }
+
+  private async closeRunEarly(tx: Tx): Promise<void> {
+    await tx.update(matchRuns).set({ status: "done" })
+      .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.runId, this.runId)));
+    await this.scoreLocked(tx);
+    await tx.update(overs).set({ status: "void" }).where(and(
+      eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.status, "open")));
+  }
+
+  private async scoreLocked(tx: Tx): Promise<void> {
+    await tx.execute(dsql`
+      update overs o set status = 'scored', runs = coalesce((
+        select sum((b.payload->>'runsBat')::int + (b.payload->>'extras')::int) from balls b
+        where b.match_id = o.match_id and b.run_id = o.run_id and b.innings = o.innings and b.over = o.over), 0)
+      where o.match_id = ${this.matchId} and o.run_id = ${this.runId} and o.status = 'locked'`);
+  }
+
+  /** True when an admin asked for a fresh run while this one is live. */
+  private async freshRequested(): Promise<boolean> {
+    const [p] = await this.db.select({ r: matchRuns.runId }).from(matchRuns)
+      .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.status, "pending"))).limit(1);
+    return Boolean(p);
+  }
+
+  /** One ball: save, then publish. Returns the saved ball. */
+  async bowl(): Promise<Ball> {
+    if (await this.freshRequested()) {
+      await this.db.transaction(async (tx) => {
+        await this.closeRunEarly(tx);
+        await this.beginRun(tx);
+      });
+    }
+    const { ball: engineBall, state } = nextBall(this.state);
+    const seq = this.seq + 1;
+    const ball: Ball = {
+      type: "ball", matchId: this.matchId, seq, runId: this.runId, ...engineBall, bowledAt: new Date().toISOString(),
+    };
+    let nextRunState: State | null = null;
+    await this.db.transaction(async (tx) => {
+      await tx.insert(ballsTable).values({
+        matchId: this.matchId, seq, runId: this.runId, innings: ball.innings, over: ball.over,
+        payload: engineBall, bowledAt: new Date(ball.bowledAt),
+      });
+      if (ball.ballInOver === 1) {
+        await tx.update(overs).set({ status: "locked" }).where(and(
+          eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.innings, ball.innings),
+          eq(overs.over, ball.over), eq(overs.status, "open")));
+        const next = overToOpen(ball);
+        if (next) {
+          await tx.insert(overs).values({ matchId: this.matchId, runId: this.runId, ...next, status: "open" })
+            .onConflictDoNothing();
+        }
+      }
+      if (ball.inningsEnd && ball.innings === 1) {
+        await tx.insert(overs).values({ matchId: this.matchId, runId: this.runId, innings: 2, over: 1, status: "open" })
+          .onConflictDoNothing();
+        await tx.update(overs).set({ status: "void" }).where(and(
+          eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.innings, 1), eq(overs.status, "open")));
+      }
+      if (ball.overEnd) await this.scoreLocked(tx);
+      if (ball.runEnd) {
+        await tx.update(overs).set({ status: "void" }).where(and(
+          eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.status, "open")));
+        await tx.update(matchRuns).set({ status: "done" })
+          .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.runId, this.runId)));
+        this.state = state;
+        await this.beginRun(tx);
+        nextRunState = this.state;
+      }
+    });
+    this.seq = seq;
+    if (!nextRunState) this.state = state;
+    await this.redis.publish(channel(this.matchId), JSON.stringify(ball));
+    return ball;
+  }
+
+  /** Bowl every BALL_INTERVAL_MS measured from the plan, so delays never add up. One ball at a time. */
+  async run(): Promise<void> {
+    let planned = Date.now();
+    while (!this.stopped) {
+      if (this.opts.maxMs && Date.now() - this.startedAt > this.opts.maxMs) {
+        await this.db.transaction((tx) => this.closeRunEarly(tx));
+        this.log(`${this.matchId}: stopped after ${this.opts.maxMs} ms`);
+        return;
+      }
+      const wait = planned - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (this.stopped) return;
+      try {
+        await this.bowl();
+      } catch (err) {
+        this.log(`${this.matchId}: bowl failed: ${(err as Error).message}; rebuilding from saved balls`);
+        await new Promise((r) => setTimeout(r, 500));
+        try { await this.init(); } catch { /* try again next tick */ }
+      }
+      planned += BALL_INTERVAL_MS;
+      if (planned < Date.now() - BALL_INTERVAL_MS) planned = Date.now();
+    }
+  }
+}
+

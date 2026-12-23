@@ -5,7 +5,7 @@ import { hashPassword, verifyPassword } from "../auth/passwords.js";
 import { signToken } from "../auth/tokens.js";
 import { toUser } from "../auth/users.js";
 import { db } from "../db/client.js";
-import { users } from "../db/schema.js";
+import { users } from "@krikbuzz/db";
 import { HttpError, bad } from "../lib/errors.js";
 import { clear, hit, peek } from "../lib/ratelimit.js";
 

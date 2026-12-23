@@ -1,7 +1,4 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { connect } from "@krikbuzz/db";
 import { DATABASE_URL } from "../config.js";
-import * as schema from "./schema.js";
 
-export const sql = postgres(DATABASE_URL, { max: 10 });
-export const db = drizzle(sql, { schema });
+export const { db, sql } = connect(DATABASE_URL, 10);

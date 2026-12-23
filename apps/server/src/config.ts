@@ -6,3 +6,4 @@ export const JWT_SECRET = process.env.JWT_SECRET ?? "dev-only-secret-change-me";
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 export const ALLOW_SERVER_STOP = process.env.ALLOW_SERVER_STOP === "true";
+export const SEAT_BASE = Number(process.env.SEAT_BASE ?? 0);

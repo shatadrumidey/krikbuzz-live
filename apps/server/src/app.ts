@@ -4,8 +4,10 @@ import Fastify from "fastify";
 import { guard } from "./auth/guard.js";
 import { HttpError } from "./lib/errors.js";
 import { authRoutes } from "./routes/auth.js";
+import { matchRoutes } from "./routes/matches.js";
+import type { Live } from "./realtime/live.js";
 
-export async function buildApp() {
+export async function buildApp(opts: { live?: Live } = {}) {
   const app = Fastify({
     trustProxy: true,
     logger: { level: process.env.LOG_LEVEL ?? "info", redact: ["req.headers.authorization"] },
@@ -31,5 +33,6 @@ export async function buildApp() {
 
   app.get("/api/health", { config: { public: true } }, async () => ({ status: "ok" }));
   await app.register(authRoutes);
+  if (opts.live) await app.register(matchRoutes, { live: opts.live });
   return app;
 }

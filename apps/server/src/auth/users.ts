@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { User } from "@krikbuzz/shared";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../config.js";
 import { db } from "../db/client.js";
-import { users } from "../db/schema.js";
+import { users } from "@krikbuzz/db";
 import { hashPassword } from "./passwords.js";
 
 export const toUser = (r: typeof users.$inferSelect): User => ({ id: r.id, email: r.email, name: r.name, role: r.role });

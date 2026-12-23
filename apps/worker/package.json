@@ -9,6 +9,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@krikbuzz/db": "workspace:*",
     "@krikbuzz/engine": "workspace:*",
     "@krikbuzz/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
