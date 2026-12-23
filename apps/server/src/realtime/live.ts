@@ -34,7 +34,8 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
   // Redis can drop a message or go away. The feed fills gaps from Postgres either way.
   const sub = new Redis(REDIS_URL, { maxRetriesPerRequest: null });
   sub.on("error", () => {});
-  await sub.subscribe(...MATCH_IDS.flatMap((id) => [`match:${id}`, `events:${id}`, `chat:${id}`])).catch(() => {});
+  // Not awaited: with Redis down at start the server must still come up and serve from Postgres.
+  void sub.subscribe(...MATCH_IDS.flatMap((id) => [`match:${id}`, `events:${id}`, `chat:${id}`])).catch(() => {});
   sub.on("message", (channel, message) => {
     if (channel.startsWith("chat:")) {
       try { chat.get(channel.slice("chat:".length))?.push(JSON.parse(message) as ChatMessage); } catch { /* ignore */ }

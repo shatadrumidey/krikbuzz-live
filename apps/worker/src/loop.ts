@@ -200,9 +200,12 @@ export class MatchLoop {
     });
     this.seq = seq;
     if (!nextRunState) { this.state = state; this.runBalls.push(engineBall); }
-    await this.redis.publish(channel(this.matchId), JSON.stringify(ball));
-    await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "commentary", ballSeq: seq, text: line.text }))
-      .catch((err: Error) => this.log(`${this.matchId}: commentary not published: ${err.message}`));
+    // The ball is already saved. If Redis is down the servers find it in Postgres within seconds.
+    const publish = (ch: string, body: unknown) => this.redis.publish(ch, JSON.stringify(body)).catch((err: Error) => {
+      this.log(`${this.matchId}: redis publish failed (${err.message}); servers will read it from Postgres`);
+    });
+    await publish(channel(this.matchId), ball);
+    await publish(eventsChannel(this.matchId), { type: "commentary", ballSeq: seq, text: line.text });
     if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     return ball;
   }

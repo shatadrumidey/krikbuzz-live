@@ -10,7 +10,7 @@ const log = (msg: string) => console.log(`${new Date().toISOString()} ${msg}`);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const { sql, db } = connect(DATABASE_URL, 6);
-const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 2 });
+const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 1, enableOfflineQueue: false });
 redis.on("error", () => {});
 
 /** Whoever holds the Postgres advisory lock on this connection is the leader. The lock dies with the connection. */

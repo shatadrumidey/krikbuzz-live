@@ -8,7 +8,8 @@
     "dev": "tsx watch --env-file=../../.env src/index.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "drill:redis": "tsx --env-file=../../.env scripts/redis-drill.ts"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",
