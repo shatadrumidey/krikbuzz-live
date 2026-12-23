@@ -133,5 +133,6 @@ export function fill(template: string, values: SlotValues): string | null {
     if (v === undefined) { missing = true; return ""; }
     return v;
   });
-  return missing ? null : out.replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
+  if (missing) return null;
+  return out.replace(/\s+/g, " ").trim().replace(/(^|[.!?]\s+)([a-z])/g, (_, lead: string, c: string) => lead + c.toUpperCase());
 }

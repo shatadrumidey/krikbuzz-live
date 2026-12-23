@@ -16,6 +16,7 @@ export const matchRuns = pgTable("match_runs", {
   runId: integer("run_id").notNull(),
   status: text("status", { enum: ["pending", "live", "done"] }).notNull().default("live"),
   isRepeat: integer("is_repeat").notNull().default(0),
+  plannedId: text("planned_id"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.matchId, t.runId] })]);
 

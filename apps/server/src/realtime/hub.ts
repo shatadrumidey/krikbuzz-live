@@ -83,7 +83,7 @@ export class Hub {
   private heartbeat: NodeJS.Timeout | null = null;
   draining = false;
 
-  constructor(feeds: MatchFeed[], seatBase: number, private log: (m: string) => void = () => {}) {
+  constructor(feeds: MatchFeed[], seatBase: number, private log: (m: string) => void = () => {}, private onJoin: (matchId: string) => void = () => {}) {
     for (const f of feeds) this.rooms.set(f.matchId, new Room(f));
     this.seats = new SeatBook(seatBase);
   }
@@ -139,6 +139,7 @@ export class Hub {
       }
     });
 
+    this.onJoin(room.feed.matchId);
     ws.send(JSON.stringify({
       type: "welcome", server: SERVER_NAME, seat, seatKey: makeSeatKey(seat),
       latestSeq: room.feed.latestSeq, serverTime: Date.now(),

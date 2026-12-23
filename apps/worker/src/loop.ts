@@ -1,15 +1,18 @@
 import { randomInt } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { and, asc, desc, eq, sql as dsql } from "drizzle-orm";
 import type { Ball } from "@krikbuzz/shared";
-import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, replay } from "@krikbuzz/engine";
+import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, play, replay } from "@krikbuzz/engine";
 import { type Db, balls as ballsTable, commentary, lineLibrary, matchRuns, overs, scoringStatements, topLeaders } from "@krikbuzz/db";
 import { bucketOf } from "@krikbuzz/shared";
-import { LinePicker, type Library, buildLibrary } from "@krikbuzz/commentary";
+import { LinePicker, type Library, buildLibrary, fill, situationOf, slotValues } from "@krikbuzz/commentary";
 import type { Sql } from "postgres";
 import type { Redis } from "ioredis";
 import { BALL_INTERVAL_MS } from "./config.js";
+import { type PlannedRun, loadPlannedBalls, takePlanned, toDelivery } from "./factory/planned.js";
 
 export const channel = (matchId: string) => `match:${matchId}`;
+export const watchedKey = (matchId: string) => `watched:${matchId}`;
 export const eventsChannel = (matchId: string) => `events:${matchId}`;
 const randomSeed = () => randomInt(1, 2_000_000_000);
 
@@ -28,6 +31,7 @@ export class MatchLoop {
   private stopped = false;
   private startedAt = Date.now();
   private runBalls: EngineBall[] = [];
+  private planned: PlannedRun | null = null;
   private picker = new LinePicker(buildLibrary(DEFAULT_TEAMS));
 
   constructor(
@@ -36,7 +40,7 @@ export class MatchLoop {
     private sql: Sql,
     private redis: Redis,
     private log: (msg: string) => void,
-    private opts: { maxMs?: number } = {},
+    private opts: { maxMs?: number; plannedOnly?: string[] } = {},
   ) {}
 
   stop() { this.stopped = true; }
@@ -55,6 +59,7 @@ export class MatchLoop {
         .where(and(eq(ballsTable.matchId, this.matchId), eq(ballsTable.runId, live.runId)))
         .orderBy(asc(ballsTable.seq));
       this.runId = live.runId;
+      this.planned = live.plannedId ? { id: live.plannedId, seed: 0, isRepeat: live.isRepeat > 0, balls: await loadPlannedBalls(this.db, live.plannedId) } : null;
       const engineBalls = rows.map((r) => r.payload as EngineBall);
       this.runBalls = engineBalls;
       this.state = engineBalls.length
@@ -65,6 +70,11 @@ export class MatchLoop {
       return;
     }
     await this.db.transaction((tx) => this.beginRun(tx));
+  }
+
+  /** A planned match is only worth spending when someone has had the page open in the last five minutes. */
+  private async somebodyWatched(): Promise<boolean> {
+    try { return (await this.redis.exists(watchedKey(this.matchId))) > 0; } catch { return false; }
   }
 
   /** Extra lines added by the line-library script. The built-in lines always work without them. */
@@ -85,6 +95,7 @@ export class MatchLoop {
       .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.status, "pending")))
       .orderBy(asc(matchRuns.runId)).limit(1);
     let runId: number;
+    const planned = !pending && (this.matchId === "demo" || this.opts.plannedOnly !== undefined) && (await this.somebodyWatched()) ? await takePlanned(tx, this.opts.plannedOnly) : null;
     if (pending) {
       runId = pending.runId;
       await tx.update(matchRuns).set({ status: "live", startedAt: new Date() })
@@ -93,14 +104,17 @@ export class MatchLoop {
       const [max] = await tx.select({ m: dsql<number>`coalesce(max(${matchRuns.runId}), 0)` }).from(matchRuns)
         .where(eq(matchRuns.matchId, this.matchId));
       runId = (max?.m ?? 0) + 1;
-      await tx.insert(matchRuns).values({ matchId: this.matchId, runId, status: "live" });
+      await tx.insert(matchRuns).values({
+        matchId: this.matchId, runId, status: "live", isRepeat: planned?.isRepeat ? 1 : 0, plannedId: planned?.id ?? null,
+      });
     }
     await tx.insert(overs).values({ matchId: this.matchId, runId, innings: 1, over: 1, status: "open" })
       .onConflictDoNothing();
     this.runId = runId;
-    this.state = newMatch(DEFAULT_TEAMS, randomSeed());
+    this.planned = planned;
+    this.state = newMatch(DEFAULT_TEAMS, planned ? planned.seed : randomSeed());
     this.runBalls = [];
-    this.log(`${this.matchId}: run ${runId} begins`);
+    this.log(`${this.matchId}: run ${runId} begins${planned ? (planned.isRepeat ? " (planned, repeat)" : " (planned)") : ""}`);
   }
 
   private async closeRunEarly(tx: Tx): Promise<void> {
@@ -122,6 +136,15 @@ export class MatchLoop {
     return Boolean(p);
   }
 
+  /** The AI-written line for this exact ball if there is one that fits, otherwise a library line. Never fails. */
+  private lineFor(ball: EngineBall, template: string): { text: string; source: "planned" | "library" } {
+    if (template) {
+      const text = fill(template, slotValues(ball, situationOf(ball, this.runBalls)));
+      if (text) return { text, source: "planned" };
+    }
+    return { text: this.picker.pick(ball, this.runBalls).text, source: "library" };
+  }
+
   /** One ball: save, then publish. Returns the saved ball. */
   async bowl(): Promise<Ball> {
     if (await this.freshRequested()) {
@@ -130,12 +153,16 @@ export class MatchLoop {
         await this.beginRun(tx);
       });
     }
-    const { ball: engineBall, state } = nextBall(this.state);
+    const plannedBall = this.planned?.balls[this.runBalls.length];
+    const { ball: engineBall, state } = plannedBall ? play(this.state, toDelivery(plannedBall.payload)) : nextBall(this.state);
+    if (plannedBall && !isDeepStrictEqual(engineBall, plannedBall.payload)) {
+      this.log(`${this.matchId}: planned ball ${this.runBalls.length + 1} differs from the engine; using the engine's`);
+    }
     const seq = this.seq + 1;
     const ball: Ball = {
       type: "ball", matchId: this.matchId, seq, runId: this.runId, ...engineBall, bowledAt: new Date().toISOString(),
     };
-    const line = this.picker.pick(engineBall, this.runBalls);
+    const line = this.lineFor(engineBall, plannedBall?.line ?? "");
     let nextRunState: State | null = null;
     const scoredRunId = this.runId;
     await this.db.transaction(async (tx) => {
@@ -143,7 +170,7 @@ export class MatchLoop {
         matchId: this.matchId, seq, runId: this.runId, innings: ball.innings, over: ball.over,
         payload: engineBall, bowledAt: new Date(ball.bowledAt),
       });
-      await tx.insert(commentary).values({ matchId: this.matchId, ballSeq: seq, text: line.text, source: "library" });
+      await tx.insert(commentary).values({ matchId: this.matchId, ballSeq: seq, text: line.text, source: line.source });
       if (ball.ballInOver === 1) {
         await tx.update(overs).set({ status: "locked" }).where(and(
           eq(overs.matchId, this.matchId), eq(overs.runId, this.runId), eq(overs.innings, ball.innings),

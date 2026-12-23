@@ -4,7 +4,7 @@ import { chatBody, type ChatMessage } from "@krikbuzz/shared";
 import { configuredProviders } from "@krikbuzz/ai";
 import { Moderator } from "../chat/moderation.js";
 import { HttpError, bad, notFound } from "../lib/errors.js";
-import { pgQuota } from "../lib/aiquota.js";
+import { pgQuota } from "@krikbuzz/db";
 import { redis } from "../lib/redis.js";
 import { slidingWindow } from "../lib/slidingwindow.js";
 import type { Live } from "../realtime/live.js";

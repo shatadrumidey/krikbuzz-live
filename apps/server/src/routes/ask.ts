@@ -5,7 +5,7 @@ import { DEFAULT_TEAMS } from "@krikbuzz/engine";
 import { askBody } from "@krikbuzz/shared";
 import { type AskResponse, answerQuestion } from "../ask/router.js";
 import { HttpError, bad, notFound } from "../lib/errors.js";
-import { pgQuota } from "../lib/aiquota.js";
+import { pgQuota } from "@krikbuzz/db";
 import { slidingWindow } from "../lib/slidingwindow.js";
 import type { Live } from "../realtime/live.js";
 

@@ -9,6 +9,8 @@
     "contract": "pnpm --filter @krikbuzz/contract contract",
     "crowd": "pnpm --filter @krikbuzz/crowd start",
     "db:migrate": "pnpm --filter @krikbuzz/server db:migrate",
-    "db:generate": "pnpm --filter @krikbuzz/server db:generate"
+    "db:generate": "pnpm --filter @krikbuzz/server db:generate",
+    "factory": "pnpm --filter @krikbuzz/worker factory",
+    "test:db": "pnpm -r --no-bail test:db"
   }
 }

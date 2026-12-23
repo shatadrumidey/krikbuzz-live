@@ -8,6 +8,8 @@ import { Hub } from "./hub.js";
 import type { ChatMessage } from "@krikbuzz/shared";
 
 export const MATCH_IDS = ["demo", "lab"] as const;
+const WATCHED_TTL_SECONDS = 300;
+const WATCHED_REFRESH_MS = 30_000;
 
 export type Live = { feeds: Map<string, MatchFeed>; hub: Hub; chat: Map<string, ChatFanout>; stop: () => Promise<void> };
 
@@ -20,7 +22,12 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
     feed.startPolling();
     feeds.set(id, feed);
   }
-  const hub = new Hub([...feeds.values()], SEAT_BASE, log);
+  // The worker spends a planned match only if somebody watched in the last five minutes.
+  const flag = new Redis(REDIS_URL, { maxRetriesPerRequest: 1 });
+  flag.on("error", () => {});
+  const markWatched = (id: string) => void flag.set(`watched:${id}`, "1", "EX", WATCHED_TTL_SECONDS).catch(() => {});
+  const hub = new Hub([...feeds.values()], SEAT_BASE, log, markWatched);
+  const keepWatched = setInterval(() => { for (const [id, room] of hub.rooms) if (room.clients.size > 0) markWatched(id); }, WATCHED_REFRESH_MS);
   const chat = new Map<string, ChatFanout>();
   for (const id of MATCH_IDS) chat.set(id, new ChatFanout((json) => hub.rooms.get(id)?.broadcast(json)));
 
@@ -54,7 +61,9 @@ export async function startLive(db: Db, log: (m: string) => void): Promise<Live>
       for (const c of chat.values()) c.stop();
       await hub.drain();
       for (const f of feeds.values()) f.stopPolling();
+      clearInterval(keepWatched);
       sub.disconnect();
+      flag.disconnect();
     },
   };
 }

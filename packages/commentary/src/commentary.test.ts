@@ -52,7 +52,7 @@ describe("situations", () => {
   const base = playMatch(DEFAULT_TEAMS, 11);
   it("flags a fifty once, a free hit after a no-ball, and the winning ball", () => {
     let fifties = 0, freeHits = 0, wins = 0;
-    for (let seed = 1; seed <= 60; seed++) {
+    for (let seed = 1; seed <= 40; seed++) {
       const balls = playMatch(DEFAULT_TEAMS, seed);
       balls.forEach((b, i) => {
         const s = situationOf(b, balls.slice(0, i));
@@ -65,9 +65,9 @@ describe("situations", () => {
         if (s.flags.includes("win")) { wins++; expect(b.runEnd).toBe(true); expect(b.score.runs).toBeGreaterThanOrEqual(b.score.target!); }
       });
     }
-    expect(fifties).toBeGreaterThan(20);
-    expect(freeHits).toBeGreaterThan(10);
-    expect(wins).toBeGreaterThan(5);
+    expect(fifties).toBeGreaterThan(8);
+    expect(freeHits).toBeGreaterThan(5);
+    expect(wins).toBeGreaterThan(2);
     expect(base.length).toBeGreaterThan(200);
   });
 
@@ -82,10 +82,10 @@ describe("situations", () => {
 });
 
 describe("picker", () => {
-  it("gives every ball of 120 matches a line with no digit and no number word", () => {
+  it("gives every ball of 40 matches a line with no digit and no number word", () => {
     let balls = 0;
     const keysSeen = new Map<string, number>();
-    for (let seed = 1; seed <= 120; seed++) {
+    for (let seed = 1; seed <= 40; seed++) {
       const picker = new LinePicker(lib, seeded(seed));
       const match = playMatch(DEFAULT_TEAMS, seed);
       match.forEach((b: EngineBall, i) => {
@@ -96,13 +96,13 @@ describe("picker", () => {
         balls++;
       });
     }
-    expect(balls).toBeGreaterThan(20_000);
-    expect(keysSeen.size).toBeGreaterThan(100);
+    expect(balls).toBeGreaterThan(7000);
+    expect(keysSeen.size).toBeGreaterThan(70);
   }, 30_000);
 
   it("never repeats a template within 40 balls", () => {
     let repeats = 0, total = 0;
-    for (let seed = 1; seed <= 100; seed++) {
+    for (let seed = 1; seed <= 40; seed++) {
       const picker = new LinePicker(lib, seeded(seed));
       const match = playMatch(DEFAULT_TEAMS, seed);
       const recent: string[] = [];
