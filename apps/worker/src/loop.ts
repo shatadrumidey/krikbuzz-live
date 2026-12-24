@@ -5,7 +5,7 @@ import type { Ball } from "@krikbuzz/shared";
 import { DEFAULT_TEAMS, type EngineBall, type State, newMatch, nextBall, play, replay } from "@krikbuzz/engine";
 import { type Db, balls as ballsTable, commentary, lineLibrary, matchRuns, overs, radioClips, scoringStatements, topLeaders } from "@krikbuzz/db";
 import { bucketOf } from "@krikbuzz/shared";
-import { LinePicker, type Library, buildLibrary, fill, situationOf, slotValues } from "@krikbuzz/commentary";
+import { LinePicker, type Library, buildLibrary, fill, situationOf, slotValues, describeHighlights, pickHighlights, summarySeed } from "@krikbuzz/commentary";
 import type { Sql } from "postgres";
 import type { Redis } from "ioredis";
 import { BALL_INTERVAL_MS } from "./config.js";
@@ -16,6 +16,7 @@ export const watchedKey = (matchId: string) => `watched:${matchId}`;
 export const eventsChannel = (matchId: string) => `events:${matchId}`;
 const randomSeed = () => randomInt(1, 2_000_000_000);
 const RADIO_URL_PREFIX = "/audio/radio/";
+
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -167,6 +168,7 @@ export class MatchLoop {
     let nextRunState: State | null = null;
     const scoredRunId = this.runId;
     const scoredPlannedId = this.planned?.id ?? null;
+    const ballsAfter = [...this.runBalls, engineBall];
     await this.db.transaction(async (tx) => {
       await tx.insert(ballsTable).values({
         matchId: this.matchId, seq, runId: this.runId, innings: ball.innings, over: ball.over,
@@ -210,6 +212,7 @@ export class MatchLoop {
     await publish(eventsChannel(this.matchId), { type: "commentary", ballSeq: seq, text: line.text, at: Date.parse(ball.bowledAt) });
     if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     if (scoredPlannedId && (ball.overEnd || ball.inningsEnd)) await this.announceRecap(ball, scoredRunId, scoredPlannedId);
+    if (ball.inningsEnd) await this.announceSummary(ball, scoredRunId, ballsAfter);
     return ball;
   }
 
@@ -228,14 +231,31 @@ export class MatchLoop {
     }
   }
 
-  /** The radio clip for an over of a planned match, sent only now that the over is over. Random matches have none. */
+  /** When an innings ends: three plain-rule highlights in pre-written sentences. No AI, so nothing here can be slow or wrong. */
+  private async announceSummary(ball: Ball, runId: number, runBalls: ReadonlyArray<EngineBall>): Promise<void> {
+    try {
+      const highlights = describeHighlights(pickHighlights(runBalls.filter((b) => b.innings === ball.innings)), summarySeed(this.matchId, runId, ball.innings));
+      if (!highlights.length) return;
+      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify({ type: "summary", runId, innings: ball.innings, highlights, at: Date.parse(ball.bowledAt) }));
+    } catch (err) {
+      this.log(`${this.matchId}: could not send summary: ${(err as Error).message}`);
+    }
+  }
+
+  /**
+   * The radio clip for an over of a planned match, sent only now that the over is over. When the innings ends, its
+   * 90-second show goes too, as a recap with over 0. Random matches have none.
+   */
   private async announceRecap(ball: Ball, runId: number, plannedId: string): Promise<void> {
     try {
-      const [clip] = await this.db.select().from(radioClips).where(and(
-        eq(radioClips.matchId, plannedId), eq(radioClips.innings, ball.innings), eq(radioClips.over, ball.over)));
-      if (!clip || !clip.file) return;
-      const recap = { type: "recap", runId, innings: ball.innings, over: ball.over, audioUrl: `${RADIO_URL_PREFIX}${clip.file}`, durationMs: clip.durationMs, transcript: clip.transcript, at: Date.parse(ball.bowledAt) };
-      await this.redis.publish(eventsChannel(this.matchId), JSON.stringify(recap));
+      const wanted = [...(ball.overEnd || ball.inningsEnd ? [ball.over] : []), ...(ball.inningsEnd ? [0] : [])];
+      for (const over of wanted) {
+        const [clip] = await this.db.select().from(radioClips).where(and(
+          eq(radioClips.matchId, plannedId), eq(radioClips.innings, ball.innings), eq(radioClips.over, over)));
+        if (!clip || !clip.file) continue;
+        const recap = { type: "recap", runId, innings: ball.innings, over, audioUrl: `${RADIO_URL_PREFIX}${clip.file}`, durationMs: clip.durationMs, transcript: clip.transcript, at: Date.parse(ball.bowledAt) };
+        await this.redis.publish(eventsChannel(this.matchId), JSON.stringify(recap));
+      }
     } catch (err) {
       this.log(`${this.matchId}: could not send recap: ${(err as Error).message}`);
     }

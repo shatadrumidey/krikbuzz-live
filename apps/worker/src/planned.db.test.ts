@@ -8,6 +8,7 @@ import { createPlannedMatches } from "./factory/planned.js";
 import type { Ask } from "./factory/ai.js";
 import { growLibrary } from "./factory/library.js";
 import { writeLinesFor } from "./factory/lines.js";
+import { describeHighlights, pickHighlights, summarySeed } from "@krikbuzz/commentary";
 import { MatchLoop } from "./loop.js";
 
 const { sql, db } = connect(DATABASE_URL, 4);
@@ -95,6 +96,33 @@ describe.skipIf(!up)("planned matches", () => {
     await random.loop.init();
     for (let i = 0; i < 14; i++) await random.loop.bowl();
     expect(random.fake.published.map((m) => JSON.parse(m).type)).not.toContain("recap");
+  }, 60_000);
+
+  it("the innings summary goes out once, when the innings ends, with only what the balls hold", async () => {
+    const [id] = await createPlannedMatches(db, 1);
+    plannedIds.push(id!);
+    const showFile = `${"cd".repeat(16)}.opus`;
+    await db.insert(radioClips).values({ matchId: id!, innings: 1, over: 0, file: showFile, durationMs: 90_000, transcript: "The show.", checkResult: { ok: true } });
+    const { matchId, loop, fake } = newLoop(true, [id!]);
+    await loop.init();
+    const plan = await db.select().from(plannedBalls).where(eq(plannedBalls.matchId, id!)).orderBy(asc(plannedBalls.n));
+    const firstInnings = plan.filter((p) => (p.payload as { innings: number }).innings === 1).length;
+    const events = () => fake.published.map((m) => JSON.parse(m) as { type: string; runId?: number; innings?: number; highlights?: string[]; at?: number });
+    for (let i = 0; i < firstInnings - 1; i++) await loop.bowl();
+    expect(events().filter((e) => e.type === "summary")).toEqual([]);
+    const last = await loop.bowl();
+    expect(last.inningsEnd).toBe(true);
+    const summaries = events().filter((e) => e.type === "summary");
+    expect(summaries.length).toBe(1);
+    const saved = (await db.select().from(balls).where(and(eq(balls.matchId, matchId), eq(balls.innings, 1))).orderBy(asc(balls.seq))).map((b) => b.payload as never);
+    const expected = describeHighlights(pickHighlights(saved), summarySeed(matchId, last.runId, 1));
+    expect(summaries[0]).toMatchObject({ runId: last.runId, innings: 1, highlights: expected, at: Date.parse(last.bowledAt) });
+    const shows = events().filter((e) => e.type === "recap" && (e as { over?: number }).over === 0);
+    expect(shows.length).toBe(1);
+    expect(shows[0]).toMatchObject({ innings: 1, audioUrl: `/audio/radio/${showFile}`, durationMs: 90_000, transcript: "The show.", at: Date.parse(last.bowledAt) });
+    expect(expected.length).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < 20; i++) await loop.bowl();
+    expect(events().filter((e) => e.type === "summary").length).toBe(1);
   }, 60_000);
 
   it("plays two matches and a repeat in full, each ball equal to the plan, a line on every ball, repeats marked", async () => {

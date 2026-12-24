@@ -11,14 +11,15 @@ import { writeLinesFor } from "./lines.js";
 import { createPlannedMatches } from "./planned.js";
 import { ffmpegAvailable } from "./radio/audio.js";
 import { remainingCredits } from "./radio/gradium.js";
-import { CREDIT_FLOOR, estimateCredits, loadOvers, alreadyDone, refusedForDate, runRadio } from "./radio/radio.js";
+import { CREDIT_FLOOR, estimateCredits, openJobs, refusedForDate, runRadio } from "./radio/radio.js";
 
 const USAGE = `Usage: pnpm factory <command>
   matches --count N          play N matches in private and store them (no AI)
   library [--yes] [--max-calls N]   ask the AI for ${LINES_PER_KEY} lines per situation (prints an estimate; needs --yes)
   lines [--yes] [--max-calls N]     ask the AI for a line per planned ball, 4 overs per call (prints an estimate; needs --yes)
   report [--match ID]        print one planned match with its commentary, for reading
-  radio [--match ID] [--limit-overs N] [--kind wicket|big|quiet|normal] [--yes] [--allow-paid]
+  radio [--match ID] [--limit-overs N] [--kind wicket|big|quiet|normal] [--podcast] [--yes] [--allow-paid]
+                             --podcast makes the 90-second show for each innings instead of over clips
                              make two-voice radio clips (prints the credits first; needs --yes)
   radio-report               write docs/VOICE-CHECK.md from the clips made so far`;
 
@@ -80,14 +81,14 @@ async function main() {
     const id = value("match") ?? (await db.select({ id: plannedMatches.id }).from(plannedMatches).orderBy(asc(plannedMatches.id)).limit(1))[0]?.id;
     if (!id) return log("No planned matches yet. Run: pnpm factory matches --count 30");
     const kind = value("kind");
-    const done = await alreadyDone(db, id);
-    const open = (await loadOvers(db, id)).filter((o) => !done.has(`${o.innings}:${o.over}`) && (!kind || o.kind === kind));
+    const podcast = flag("podcast");
+    const open = await openJobs(db, id, { podcast, kind });
     const limit = Math.min(Number(value("limit-overs")) || open.length, open.length);
     const bal = await remainingCredits(key);
-    log(`Match ${id}: ${open.length} overs still without a clip, making ${limit}.`);
-    log(`Expected speech-to-text credits: about ${estimateCredits(limit)} (voices are free until 31 Dec 2026). Balance: ${bal.remaining} of ${bal.allocated}; the run stops at ${CREDIT_FLOOR}.`);
+    log(`Match ${id}: ${open.length} ${podcast ? "innings shows" : "overs"} still without a clip, making ${limit}.`);
+    log(`Expected speech-to-text credits: about ${estimateCredits(podcast ? limit * 9 : limit)} (voices are free until 31 Dec 2026). Balance: ${bal.remaining} of ${bal.allocated}; the run stops at ${CREDIT_FLOOR}.`);
     if (!flag("yes")) return log("Estimate only. Run again with --yes to start. It saves after every clip and can be run again.");
-    const r = await runRadio({ db, key, matchId: id, limit, kind, log });
+    const r = await runRadio({ db, key, matchId: id, limit, kind, podcast, log });
     const after = await remainingCredits(key);
     log(`Done: ${r.made} clips, ${r.dropped} overs left as text only, about ${r.credits} credits counted. Balance now ${after.remaining} (was ${bal.remaining}, used ${bal.remaining - after.remaining}).`);
   } else if (cmd === "radio-report") {

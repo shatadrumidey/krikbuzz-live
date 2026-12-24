@@ -9,6 +9,7 @@ export const VOICES = { commentator: "4SZHfMpw-p46Ywgs", expert: "ShNU5dzYbQnT1B
 export const SAMPLE_RATE = 48_000;
 export const STT_CREDITS_PER_SECOND = 2;
 const TTS_TIMEOUT_MS = 60_000;
+export const SHOW_TTS_TIMEOUT_MS = 170_000;
 const STT_TIMEOUT_MS = 60_000;
 const KEYWORD_BOOST = 3;
 const TURN_PAUSE = '<break time="0.4s"/> ';
@@ -18,11 +19,11 @@ export class LimitError extends Error {}
 const serverMessage = z.object({ type: z.string(), audio: z.string().optional(), message: z.string().optional() }).loose();
 
 /** The key is read by the caller from the environment and goes only to api.gradium.ai. */
-export async function synthesize(key: string, lines: ScriptLine[]): Promise<Buffer> {
+export async function synthesize(key: string, lines: ScriptLine[], timeoutMs = TTS_TIMEOUT_MS): Promise<Buffer> {
   return new Promise<Buffer>((resolve, reject) => {
     const chunks: Buffer[] = [];
     const ws = new WebSocket(TTS_URL, { headers: { "x-api-key": key } });
-    const timer = setTimeout(() => { ws.terminate(); reject(new Error("text-to-speech timed out")); }, TTS_TIMEOUT_MS);
+    const timer = setTimeout(() => { ws.terminate(); reject(new Error("text-to-speech timed out")); }, timeoutMs);
     const fail = (e: Error) => { clearTimeout(timer); ws.terminate(); reject(e); };
     ws.on("error", (e) => fail(e));
     ws.on("close", (code) => { if (code !== 1000 && code !== 1005) fail(new Error(`socket closed ${code}`)); });

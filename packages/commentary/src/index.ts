@@ -5,3 +5,5 @@ export { MAX_LINE_CHARS, allowedSlots, checkLine, fill, nearDuplicate, slotValue
 export type { LineCheck, SlotValues } from "./lines.js";
 export { LinePicker, RECENT_BALLS, SEED_LIBRARY, buildLibrary } from "./picker.js";
 export type { Library, Line } from "./picker.js";
+export { SUMMARY_SENTENCES, checkSummarySentence, describeHighlights, pickHighlights, slotsFor, summarySeed } from "./summary.js";
+export type { Highlight, NameStyle, Say } from "./summary.js";
