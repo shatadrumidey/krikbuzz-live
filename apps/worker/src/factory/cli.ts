@@ -18,7 +18,8 @@ const USAGE = `Usage: pnpm factory <command>
   library [--yes] [--max-calls N]   ask the AI for ${LINES_PER_KEY} lines per situation (prints an estimate; needs --yes)
   lines [--yes] [--max-calls N]     ask the AI for a line per planned ball, 4 overs per call (prints an estimate; needs --yes)
   report [--match ID]        print one planned match with its commentary, for reading
-  radio [--match ID] [--limit-overs N] [--kind wicket|big|quiet|normal] [--podcast] [--yes] [--allow-paid]
+  radio [--match ID | --matches N] [--floor N] [--limit-overs N] [--kind wicket|big|quiet|normal] [--podcast] [--yes] [--allow-paid]
+                             --matches N does the first N planned matches (over clips, then both shows); --floor N stops at N credits left (default 10000)
                              --podcast makes the 90-second show for each innings instead of over clips
                              make two-voice radio clips (prints the credits first; needs --yes)
   radio-report               write docs/VOICE-CHECK.md from the clips made so far`;
@@ -78,19 +79,39 @@ async function main() {
     if (!key) return log("No GRADIUM_API_KEY in .env. Nothing was sent anywhere.");
     if (refusedForDate(Date.now(), flag("allow-paid"))) return log("Full-duplex voices are free only until 31 Dec 2026. Add --allow-paid to go on.");
     if (!(await ffmpegAvailable())) return log("ffmpeg with the libopus encoder was not found. Install ffmpeg or set FFMPEG_PATH.");
-    const id = value("match") ?? (await db.select({ id: plannedMatches.id }).from(plannedMatches).orderBy(asc(plannedMatches.id)).limit(1))[0]?.id;
-    if (!id) return log("No planned matches yet. Run: pnpm factory matches --count 30");
+    const floor = Number(value("floor") ?? CREDIT_FLOOR);
+    if (!Number.isInteger(floor) || floor < CREDIT_FLOOR) throw new Error(`--floor must be a whole number of at least ${CREDIT_FLOOR}`);
     const kind = value("kind");
     const podcast = flag("podcast");
-    const open = await openJobs(db, id, { podcast, kind });
-    const limit = Math.min(Number(value("limit-overs")) || open.length, open.length);
+    const all = await db.select({ id: plannedMatches.id }).from(plannedMatches).orderBy(asc(plannedMatches.id));
+    const withClips = new Set((await db.select({ id: radioClips.matchId }).from(radioClips)).map((r) => r.id));
+    const batch = Number(value("matches")) || 0;
+    const ids = batch
+      ? [...all.filter((m) => withClips.has(m.id)), ...all.filter((m) => !withClips.has(m.id))].slice(0, batch).map((m) => m.id)
+      : [value("match") ?? all[0]?.id].filter((m): m is string => !!m);
+    if (!ids.length) return log("No planned matches yet. Run: pnpm factory matches --count 30");
+    // With --matches, each match gets its over clips and then both innings shows.
+    const parts = batch ? [false, true] : [podcast];
     const bal = await remainingCredits(key);
-    log(`Match ${id}: ${open.length} ${podcast ? "innings shows" : "overs"} still without a clip, making ${limit}.`);
-    log(`Expected speech-to-text credits: about ${estimateCredits(podcast ? limit * 9 : limit)} (voices are free until 31 Dec 2026). Balance: ${bal.remaining} of ${bal.allocated}; the run stops at ${CREDIT_FLOOR}.`);
+    let planned = 0;
+    const jobs: Array<{ id: string; podcast: boolean; limit: number }> = [];
+    for (const id of ids) for (const p of parts) {
+      const open = await openJobs(db, id, { podcast: p, kind });
+      const limit = Math.min(Number(value("limit-overs")) || open.length, open.length);
+      log(`Match ${id}: ${open.length} ${p ? "innings shows" : "overs"} still without a clip, making ${limit}.`);
+      planned += p ? limit * 9 : limit;
+      if (limit) jobs.push({ id, podcast: p, limit });
+    }
+    log(`Expected speech-to-text credits: about ${estimateCredits(planned)} (voices are free until 31 Dec 2026). Balance: ${bal.remaining} of ${bal.allocated}; the run stops at ${floor}.`);
     if (!flag("yes")) return log("Estimate only. Run again with --yes to start. It saves after every clip and can be run again.");
-    const r = await runRadio({ db, key, matchId: id, limit, kind, podcast, log });
+    let made = 0, dropped = 0, credits = 0;
+    for (const j of jobs) {
+      const r = await runRadio({ db, key, matchId: j.id, limit: j.limit, kind, podcast: j.podcast, floor, log });
+      made += r.made; dropped += r.dropped; credits += r.credits;
+      if (r.stoppedEarly) break;
+    }
     const after = await remainingCredits(key);
-    log(`Done: ${r.made} clips, ${r.dropped} overs left as text only, about ${r.credits} credits counted. Balance now ${after.remaining} (was ${bal.remaining}, used ${bal.remaining - after.remaining}).`);
+    log(`Done: ${made} clips, ${dropped} overs left as text only, about ${credits} credits counted. Balance now ${after.remaining} (was ${bal.remaining}, used ${bal.remaining - after.remaining}).`);
   } else if (cmd === "radio-report") {
     const rows = await db.select().from(radioClips);
     type A = { ok: boolean; reasons: string[]; suggestions?: string[]; template: string; attempt: number; heard: string };

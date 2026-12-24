@@ -38,7 +38,7 @@ export async function loadPlannedBalls(db: Db | Tx, id: string): Promise<Planned
 export async function takePlanned(tx: Tx, only?: string[]): Promise<PlannedRun | null> {
   const mine = only ? inArray(plannedMatches.id, only) : undefined;
   const pick = () => tx.select().from(plannedMatches).where(and(eq(plannedMatches.status, "unused"), mine))
-    .orderBy(dsql`random()`).limit(1).for("update", { skipLocked: true });
+    .orderBy(dsql`exists (select 1 from radio_clips c where c.match_id = ${plannedMatches.id} and c.file <> '') desc, random()`).limit(1).for("update", { skipLocked: true });
   let [row] = await pick();
   if (!row) {
     const [any] = await tx.select({ id: plannedMatches.id }).from(plannedMatches).where(mine).limit(1);

@@ -4,7 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Redis } from "ioredis";
 import { balls, commentary, connect, lineLibrary, matchRuns, plannedBalls, plannedMatches, radioClips } from "@krikbuzz/db";
 import { DATABASE_URL } from "./config.js";
-import { createPlannedMatches } from "./factory/planned.js";
+import { createPlannedMatches, takePlanned } from "./factory/planned.js";
 import type { Ask } from "./factory/ai.js";
 import { growLibrary } from "./factory/library.js";
 import { writeLinesFor } from "./factory/lines.js";
@@ -170,6 +170,18 @@ describe.skipIf(!up)("planned matches", () => {
     expect(await rows(a.matchId)).not.toEqual(await rows(b.matchId));
     const used = await db.select().from(plannedMatches).where(inArray(plannedMatches.id, ids));
     expect(used[0]!.status).toBe("unused");
+  });
+
+  it("a planned match with a radio clip is taken before the ones without, and an empty clip does not count", async () => {
+    const ids = await createPlannedMatches(db, 3);
+    plannedIds.push(...ids);
+    const clip = { innings: 1, over: 1, durationMs: 9000, transcript: "x", checkResult: {} };
+    await db.insert(radioClips).values([{ ...clip, matchId: ids[0]!, file: "" }, { ...clip, matchId: ids[1]!, file: "f".repeat(32) + ".opus" }]);
+    for (let i = 0; i < 6; i++) {
+      await db.update(plannedMatches).set({ status: "unused" }).where(inArray(plannedMatches.id, ids));
+      const took = await db.transaction((tx) => takePlanned(tx, ids));
+      expect(took!.id).toBe(ids[1]);
+    }
   });
 
   it("AI lines: written per four overs, saved, resumable; bad lines fall back; no answer is left for tomorrow", async () => {

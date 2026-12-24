@@ -103,15 +103,16 @@ export async function openJobs(db: Db, matchId: string, opts: { podcast?: boolea
 }
 
 export async function runRadio(opts: {
-  db: Db; key: string; matchId: string; limit: number; kind?: string; podcast?: boolean; log: (m: string) => void;
+  db: Db; key: string; matchId: string; limit: number; kind?: string; podcast?: boolean; floor?: number; log: (m: string) => void;
 }): Promise<{ made: number; dropped: number; credits: number; stoppedEarly: boolean }> {
   const { db, key, matchId, limit, log } = opts;
+  const floor = opts.floor ?? CREDIT_FLOOR;
   const todo = (await openJobs(db, matchId, opts)).slice(0, limit);
   let made = 0, dropped = 0, credits = 0;
   for (const job of todo) {
     const bal = await remainingCredits(key);
-    if (bal.remaining - estimateCredits(opts.podcast ? 9 : 1) < CREDIT_FLOOR) {
-      log(`Stopping: ${bal.remaining} credits left, and the floor is ${CREDIT_FLOOR}.`);
+    if (bal.remaining - estimateCredits(opts.podcast ? 9 : 1) < floor) {
+      log(`Stopping: ${bal.remaining} credits left, and the floor is ${floor}.`);
       return { made, dropped, credits, stoppedEarly: true };
     }
     log(job.label);
