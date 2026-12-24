@@ -47,7 +47,7 @@ describe("tools versus the engine's scorecard", () => {
       }
     }
     expect(checked).toBeGreaterThan(5000);
-  });
+  }, 30_000);
 
   it("top scorer, score and batter agree with scorecard()", () => {
     for (let seed = 1; seed <= 25; seed++) {

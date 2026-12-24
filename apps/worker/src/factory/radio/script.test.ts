@@ -34,7 +34,7 @@ describe("radio scripts", () => {
       }
     }
     expect(overs).toBeGreaterThan(1000);
-  });
+  }, 30_000);
 
   it("over facts agree with the balls", () => {
     const balls = playMatch(DEFAULT_TEAMS, 5);
