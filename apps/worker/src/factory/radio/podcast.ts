@@ -63,16 +63,16 @@ const INTRO: ScriptLine[][] = [
   L([0, "[happy] Well, that was a ride! Welcome to the innings show, everyone."], [1, "[excited] It was! {team} ended on {score} after {overs}. Let's get into it."]),
 ];
 const BATTING_TWO: ScriptLine[][] = [
-  L([0, "[excited] It all begins with {b1}! {b1runs} from {b1balls}, in **complete** control."], [1, "[happy] And {b2} stuck around too, {b2runs} off {b2balls}. Those batters made the difference."]),
+  L([0, "[excited] It all begins with {b1}! {b1runs} from {b1balls}, in **complete** control."], [1, "[happy] And {b2} stuck around as well, {b2runs} off {b2balls}. Those batters made the difference."]),
   L([0, "[excited] The top score was {b1}, with {b1runs} off {b1balls}! Lovely to watch. [[yeah]]"], [1, "[happy] Oh, absolutely. And {b2} was right there, {b2runs} from {b2balls}, keeping the board ticking."]),
-  L([0, "[happy] {b1} was the star, no question. {b1runs} off {b1balls}!"], [1, "[excited] No question at all! {b2} gave **great** support too, {b2runs} off {b2balls}."]),
+  L([0, "[happy] {b1} was the star, no question. {b1runs} off {b1balls}!"], [1, "[excited] No question at all! {b2} gave **great** support as well, {b2runs} off {b2balls}."]),
 ];
 const BATTING_ONE: ScriptLine[][] = [
   L([0, "[excited] It all begins with {b1}! {b1runs} from {b1balls}, and nobody else got close. [[wow]]"], [1, "[happy] A proper innings, carrying the **whole** side."]),
   L([0, "[happy] {b1} was the star, no question. {b1runs} off {b1balls}!"], [1, "[happy] And everyone else struggled to stay in, which makes it even more impressive."]),
 ];
 const BOWLING_WICKETS: ScriptLine[][] = [
-  L([1, "[happy] But the bowling deserves a mention too. {bowler} finished with {bwk} for {bruns}!"], [0, "[excited] What a spell! The batters just couldn't work {bowler} out. [[right]]"]),
+  L([1, "[happy] But the bowling deserves a mention as well. {bowler} finished with {bwk} for {bruns}!"], [0, "[excited] What a spell! The batters just couldn't work {bowler} out. [[right]]"]),
   L([0, "[happy] And with the ball? {bowler}, with {bwk} for {bruns}."], [1, "[excited] Superb! Great line, great length, and the wickets came."]),
   L([1, "[excited] Can we talk about {bowler}? {bwk} for {bruns}!"], [0, "[happy] We can, and we should! A brilliant spell. [[yeah]]"]),
 ];
@@ -93,7 +93,7 @@ const FIRST_WICKET: ScriptLine[][] = [
   L([0, "[surprised] And remember when the first wicket fell, with {fow} on the board?"], [1, "[happy] I do! That moment changed the way the innings was played."]),
 ];
 const DEATH: ScriptLine[][] = [
-  L([0, "[excited] And the final overs brought {dd}!"], [1, "[happy] That's where innings are won and lost, and everyone knew it."]),
+  L([0, "[excited] And the final overs brought {dd}!"], [1, "[happy] That's where innings are decided, and everyone knew it."]),
   L([0, "[happy] They finished with {dd} in the closing overs."], [1, "[excited] You always want a strong finish, and they went for it."]),
 ];
 const ENDING_TARGET: ScriptLine[][] = [
@@ -158,6 +158,7 @@ export function checkShowTemplate(lines: ScriptLine[], slots: string[] = SHOW_SL
     if (/[[\]]/.test(noReactions.replace(TAGS, " "))) return "stray bracket";
     if (!/^\[\w+\]/.test(l.text)) return "every line starts with an emotion tag";
     if ((l.text.match(/\*\*/g) ?? []).length % 2) return "unpaired stress mark";
+    if (/\b(too|won|ate)\b/i.test(spokenOf(l.text))) return "sounds like a number or a different word to the listening check";
     const bad = forbiddenIn(spokenOf(l.text.replace(SLOT, " ")), squad);
     if (bad) return bad;
   }

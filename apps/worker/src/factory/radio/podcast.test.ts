@@ -23,6 +23,7 @@ describe("innings show", () => {
     expect(c("[happy] {team} finished. [[laughter]]")).not.toBeNull();
     expect(c("[happy] {team} <break time=\"1s\"/> finished.")).not.toBeNull();
     expect(c("[happy] {team} **finished.")).not.toBeNull();
+    expect(c("[happy] {team} stuck around too.")).not.toBeNull();
   });
 
   it("what is said has no tags, reactions or stress marks", () => {

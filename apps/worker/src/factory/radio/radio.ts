@@ -18,6 +18,9 @@ const LIMIT_WAIT_MS = 30_000;
 const LIMIT_RETRIES = 3;
 const CLIP_SECONDS_GUESS = 11;
 const RETRY_ALLOWANCE = 1.3;
+const CONNECTION_TRIES = 3;
+const CONNECTION_WAIT_MS = 15_000;
+const MAX_SKIPPED = 3;
 
 export type Attempt = { attempt: number; template: string; ok: boolean; reasons: string[]; seconds: number; credits: number; heard: string; suggestions: string[] };
 export type ClipKey = { innings: number; over: number };
@@ -108,7 +111,7 @@ export async function runRadio(opts: {
   const { db, key, matchId, limit, log } = opts;
   const floor = opts.floor ?? CREDIT_FLOOR;
   const todo = (await openJobs(db, matchId, opts)).slice(0, limit);
-  let made = 0, dropped = 0, credits = 0;
+  let made = 0, dropped = 0, credits = 0, skipped = 0;
   for (const job of todo) {
     const bal = await remainingCredits(key);
     if (bal.remaining - estimateCredits(opts.podcast ? 9 : 1) < floor) {
@@ -116,10 +119,18 @@ export async function runRadio(opts: {
       return { made, dropped, credits, stoppedEarly: true };
     }
     log(job.label);
-    let r: ClipResult;
-    try { r = await makeClip(key, job.id, job.script, job.seconds, log); } catch (e) {
-      log(`  stopped: ${(e as Error).message}`);
-      return { made, dropped, credits, stoppedEarly: true };
+    let r: ClipResult | null = null;
+    for (let tryNo = 1; tryNo <= CONNECTION_TRIES && !r; tryNo++) {
+      try { r = await makeClip(key, job.id, job.script, job.seconds, log); } catch (e) {
+        log(`  connection problem (${tryNo} of ${CONNECTION_TRIES}): ${(e as Error).message}`);
+        if (tryNo < CONNECTION_TRIES) await sleep(CONNECTION_WAIT_MS);
+      }
+    }
+    if (!r) {
+      log("  left for the next run");
+      skipped++;
+      if (skipped >= MAX_SKIPPED) return { made, dropped, credits, stoppedEarly: true };
+      continue;
     }
     await saveResult(db, matchId, r);
     credits += r.credits;
