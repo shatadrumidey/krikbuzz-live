@@ -48,6 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      packages: read
     env:
       TAG: sha-${{ github.sha }}
       SSH_TARGET: ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}
