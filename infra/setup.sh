@@ -74,6 +74,7 @@ install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR" "$APP_DIR/backups"
 if [ ! -f "$APP_DIR/.env" ]; then
   ( umask 077
   cat > "$APP_DIR/.env" <<EOF
+COMPOSE_FILE=docker-compose.prod.yml
 DOMAIN=$DOMAIN
 GHCR_OWNER=$GHCR_OWNER
 IMAGE_TAG=latest

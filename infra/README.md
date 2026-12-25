@@ -74,7 +74,7 @@ docker exec krikbuzz-postgres-1 pg_dump -U krikbuzz -d krikbuzz --data-only --co
 tar -cf - audio/radio | ssh -i ~/.ssh/krikbuzz_azure azureuser@<address> "docker run --rm -i -v krikbuzz-prod_audio:/audio busybox tar -xf - -C /audio --strip-components=1 && echo audio copied"
 scp planned.sql azureuser@<address>:/tmp/ && ssh azureuser@<address> "cd /opt/krikbuzz && docker compose exec -T postgres psql -U krikbuzz -d krikbuzz < /tmp/planned.sql"
 ```
-(The exact commands used for the live machine are in `docs/DEPLOY-LOG.md`.)
+(What was done on the live machine, and what was measured, is in `docs/DEPLOY-LOG.md`.)
 
 ## Everyday commands (on the server, in `/opt/krikbuzz`)
 
