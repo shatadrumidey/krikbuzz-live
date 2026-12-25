@@ -7,11 +7,12 @@ import { watchLoop } from "./health.js";
 import { type Rng, makeRng } from "./rng.js";
 import { Histogram } from "./series.js";
 import { FAN_TYPES } from "./types/registry.js";
+import { buildStandsRun } from "./record.js";
 import { verifyFan } from "./verify.js";
 
 export type Options = {
   url: string; match: string; fans: number; minutes: number; rampPerSecond: number; seed: number;
-  mode: "uniform" | "match-day"; usersFile?: string; startLab?: { email: string; password: string };
+  mode: "uniform" | "match-day"; record?: boolean; usersFile?: string; startLab?: { email: string; password: string };
   log?: (m: string) => void;
 };
 
@@ -57,7 +58,10 @@ export async function runCrowd(o: Options) {
   const log = o.log ?? (() => {});
   const rng: Rng = makeRng(o.seed);
   const durationMs = o.minutes * 60_000;
-  const wsUrl = o.url.replace(/^http/, "ws");
+  const urls = o.url.split(",").map((u) => u.trim().replace(/\/$/, ""));
+  o = { ...o, url: urls[0]! };
+  const wsUrls = urls.map((u) => u.replace(/^http/, "ws"));
+  const wsUrl = wsUrls[0]!;
 
   if (o.startLab) {
     const before = await latestOf(o).catch(() => 0);
@@ -76,7 +80,7 @@ export async function runCrowd(o: Options) {
   const tokens: string[] = o.usersFile ? (JSON.parse(readFileSync(o.usersFile, "utf8")) as { tokens: string[] }).tokens : [];
   const tokenCursor = { n: 0 };
   const env: Env = {
-    wsUrl, url: o.url, match: o.match, rng, stats, liveDelay, slowDelay,
+    wsUrls, url: o.url, match: o.match, rng, stats, liveDelay, slowDelay,
     offset: () => controller.offset, latestSeq: () => controller.latestSeq, stopped: () => stopped,
     tokenFor: () => (tokens.length ? tokens[tokenCursor.n++ % tokens.length]! : null),
   };
@@ -167,6 +171,12 @@ export async function runCrowd(o: Options) {
     if (Date.parse(b.bowledAt) <= stopAt - 1500) refEnd = Math.max(refEnd, b.seq); // the newest balls may still be in flight
   }
 
+  const stands = o.record ? buildStandsRun({
+    fans: fans.map((f, i) => ({ seat: f.seat, seqs: f.seqs, delays: f.delays, checkTail: atEnd[i]! && !f.slow })),
+    reference: ref.body.balls.map((b) => ({ seq: b.seq, bowledAt: Date.parse(b.bowledAt) })).filter((b) => b.seq > since && b.seq <= refEnd),
+    refEnd, match: o.match, servers: urls.length, recordedAt: new Date().toISOString(),
+    machine: `${os.cpus().length} cores, ${Math.round(os.totalmem() / 2 ** 30)} GB, ${process.platform}`,
+  }) : null;
   const total = { missing: 0, repeated: 0, outOfOrder: 0, unknown: 0, received: 0, neverConnected: 0 };
   const perType: Record<string, { fans: number; missing: number; repeated: number; outOfOrder: number; reconnects: number }> = {};
   fans.forEach((f, i) => {
@@ -196,6 +206,7 @@ export async function runCrowd(o: Options) {
     correctness: { received: total.received, missing: total.missing, repeated: total.repeated, outOfOrder: total.outOfOrder, notInDatabase: total.unknown },
     http, perType,
     _fans: fans,
+    _stands: stands,
   };
 }
 

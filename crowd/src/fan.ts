@@ -16,7 +16,8 @@ export type Stats = {
 
 /** What every fan can see of the run. */
 export type Env = {
-  wsUrl: string;
+  /** One address per server. A fan that loses its server tries the next, as a load balancer would. */
+  wsUrls: string[];
   url: string;
   match: string;
   rng: Rng;
@@ -42,6 +43,7 @@ export class Fan {
   wantConnected = false;
   slow = false;
   reconnects = 0;
+  private shift = 0;
   private catchUpUntil = 0;
   private catchUpStart = 0;
   private retryTimer: NodeJS.Timeout | null = null;
@@ -57,7 +59,7 @@ export class Fan {
     if (this.ws) return; // never two sockets for one fan
     const since = this.seqs.length ? this.seqs.last : 0;
     const key = this.seatKey ? `&seatKey=${encodeURIComponent(this.seatKey)}` : "";
-    const ws = new WebSocket(`${this.env.wsUrl}/ws?matchId=${this.env.match}&since=${since}${key}`, { perMessageDeflate: false });
+    const ws = new WebSocket(`${this.env.wsUrls[(this.id + this.shift) % this.env.wsUrls.length]}/ws?matchId=${this.env.match}&since=${since}${key}`, { perMessageDeflate: false });
     this.ws = ws;
     this.catchUpUntil = this.env.latestSeq();
     this.catchUpStart = Date.now();
@@ -78,6 +80,7 @@ export class Fan {
       if (this.ws !== ws) return;
       this.connected = false;
       if (opened && this.wantConnected) this.env.stats.serverClosed++;
+      if (this.wantConnected) this.shift++;
       this.ws = null;
       if (this.wantConnected && !this.env.stopped()) this.retry(500 + this.env.rng() * 2500);
     });

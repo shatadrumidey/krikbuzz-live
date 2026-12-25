@@ -1,6 +1,8 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+
+const StandsPage = lazy(() => import("./stands/StandsPage.js"));
 
 function App() {
   const [status, setStatus] = useState("checking");
@@ -10,4 +12,7 @@ function App() {
   return <main className="p-4"><h1 className="text-2xl font-semibold">Krikbuzz Live</h1><p>Server: {status}</p></main>;
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+const onStands = location.pathname === "/stands";
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>{onStands ? <Suspense fallback={null}><StandsPage /></Suspense> : <App />}</StrictMode>,
+);

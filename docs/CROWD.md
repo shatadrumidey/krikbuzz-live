@@ -10,7 +10,8 @@ pnpm crowd --start --fans 1000 --mode match-day --minutes 3 --out runs/r1000.jso
 pnpm crowd --url https://example.org --fans 50 --mode uniform --minutes 3    # a deployed server
 ```
 
-Options: `--url --match --fans --mode uniform|match-day --minutes --seed --ramp-per-second --out --users --start`.
+Options: `--url --match --fans --mode uniform|match-day --minutes --seed --ramp-per-second --out --users --start --record`.
+`--url` may list several servers separated by commas (`--url http://localhost:3001,http://localhost:3002`): fans spread over them and move to the next one when theirs closes or cannot be reached, as a load balancer would. `--record file` writes the run for The Stands (see `docs/STANDS.md`); paths are relative to the `crowd` folder.
 `--start` asks the admin account (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) for a fresh `lab` match first. The same `--seed` gives the same crowd.
 
 ## Modes and fan types
@@ -44,4 +45,4 @@ The tool measures its own event-loop delay. If its 99th percentile is over 50 ms
 ## Not yet done
 
 - The 10,000-fan runs, the second machine and `docs/CROWD-REPORT.md` (they need the Azure machines).
-- `--record` for The Stands (needs the Stands page and the seat report message).
+- The seat report message (`seen`) and live mode for The Stands. `--record` is done and plays back at `/stands`.
