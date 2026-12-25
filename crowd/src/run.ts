@@ -61,7 +61,6 @@ export async function runCrowd(o: Options) {
   const urls = o.url.split(",").map((u) => u.trim().replace(/\/$/, ""));
   o = { ...o, url: urls[0]! };
   const wsUrls = urls.map((u) => u.replace(/^http/, "ws"));
-  const wsUrl = wsUrls[0]!;
 
   if (o.startLab) {
     const before = await latestOf(o).catch(() => 0);
@@ -70,7 +69,7 @@ export async function runCrowd(o: Options) {
     for (let i = 0; i < 40 && (await latestOf(o)) <= before; i++) await sleep(500);
   }
   const startLatest = await latestOf(o);
-  const controller = new Controller(wsUrl, o.match);
+  const controller = new Controller(wsUrls, o.match);
   await controller.connect(startLatest);
 
   const stats: Stats = { connectedNow: 0, connectedMax: 0, failedConnects: 0, reconnects: 0, serverClosed: 0, catchUpMs: [], http: new Map() };
