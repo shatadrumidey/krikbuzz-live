@@ -3,3 +3,5 @@ packages:
   - "packages/*"
   - "crowd"
   - "tests/*"
+allowBuilds:
+  esbuild: true
