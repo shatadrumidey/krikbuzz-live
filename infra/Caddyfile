@@ -1,0 +1,53 @@
+# DOMAIN comes from the .env file next to docker-compose.prod.yml.
+# Caddy gets and renews the HTTPS certificate for it by itself.
+{$DOMAIN} {
+	handle /api/* {
+		reverse_proxy server-1:3001 server-2:3002 {
+			lb_policy least_conn
+			# A server that is restarting fails its health check and gets no new fans.
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			health_uri /api/health
+			health_interval 3s
+			health_timeout 2s
+		}
+	}
+
+	handle /audio/* {
+		reverse_proxy server-1:3001 server-2:3002 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			health_uri /api/health
+			health_interval 3s
+			health_timeout 2s
+		}
+	}
+
+	handle /ws {
+		reverse_proxy server-1:3001 server-2:3002 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			health_uri /api/health
+			health_interval 3s
+			health_timeout 2s
+		}
+	}
+
+	handle {
+		root * /srv
+		encode zstd gzip
+
+		# Hashed files never change, so they are cached for a year.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+		# The page itself and the service worker must always be checked.
+		@fresh path / /index.html /sw.js /manifest.webmanifest
+		header @fresh Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

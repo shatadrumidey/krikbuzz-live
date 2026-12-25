@@ -1,0 +1,84 @@
+# On every push to main: run the checks, build the three images, push them to ghcr.io, then
+# log in to the server and run infra/deploy.sh (one server at a time, so fans stay connected).
+name: deploy
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  images:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        target: [server, worker, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: ${{ matrix.target }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/krikbuzz-live-${{ matrix.target }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG: sha-${{ github.sha }}
+      SSH_TARGET: ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf "%s\n" "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf "%s\n" "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy deploy files
+        run: |
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes infra/docker-compose.prod.yml infra/Caddyfile infra/deploy.sh "$SSH_TARGET:/opt/krikbuzz/"
+      - name: Deploy
+        # The token is sent on stdin, used for this one login and removed again, so no registry password stays on the server.
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          printf "%s" "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$SSH_TARGET" \
+            "docker login ghcr.io -u \"$REGISTRY_USER\" --password-stdin >/dev/null && (bash /opt/krikbuzz/deploy.sh \"$TAG\"; status=\$?; docker logout ghcr.io >/dev/null; exit \$status)"
+      - name: Check the live address
+        env:
+          HOST: ${{ secrets.VM_HOST }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "https://$HOST/api/health" && exit 0
+            sleep 5
+          done
+          exit 1

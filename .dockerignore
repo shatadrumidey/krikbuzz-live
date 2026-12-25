@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+.git
+.github
+.env
+.env.*
+!.env.example
+audio
+crowd/runs
+crowd/users.json
+docs/img
+*.pdf
+*.log
+results*.json
+.claude
+infra/.env

@@ -1,0 +1,128 @@
+# One Ubuntu machine, 2 CPUs and 4 GB. Only caddy publishes ports.
+# Memory limits add up to 3.2 GB: caddy 128 + 2 x server 512 + 2 x worker 384 + postgres 1024 + redis 256.
+name: krikbuzz-prod
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://krikbuzz:${POSTGRES_PASSWORD}@postgres:5432/krikbuzz
+  REDIS_URL: redis://redis:6379
+  LOG_LEVEL: warn
+
+x-server: &server
+  image: ghcr.io/${GHCR_OWNER}/krikbuzz-live-server:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  volumes: ["audio:/audio:ro"]
+  ulimits: { nofile: { soft: 65535, hard: 65535 } }
+  stop_grace_period: 10s
+
+x-worker: &worker
+  image: ghcr.io/${GHCR_OWNER}/krikbuzz-live-worker:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  environment: *app-env
+  mem_limit: 384m
+  stop_grace_period: 10s
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - webroot:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ulimits: { nofile: { soft: 65535, hard: 65535 } }
+    mem_limit: 128m
+    depends_on: [server-1, server-2]
+
+  server-1:
+    <<: *server
+    environment: &server-env
+      <<: *app-env
+      PORT: "3001"
+      SERVER_NAME: server-1
+      SEAT_BASE: "0"
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      RADIO_DIR: /audio/radio
+      NODE_OPTIONS: --max-old-space-size=384
+    mem_limit: 512m
+    healthcheck: &server-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  server-2:
+    <<: *server
+    environment:
+      <<: *server-env
+      PORT: "3002"
+      SERVER_NAME: server-2
+      SEAT_BASE: "10000"
+    mem_limit: 512m
+    healthcheck: *server-health
+
+  worker-1:
+    <<: *worker
+  worker-2:
+    <<: *worker
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: krikbuzz
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=100"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Only live messages and counters live here, so nothing is saved to disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "192mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  # One-off jobs, run by deploy.sh with `docker compose run --rm`; `up` ignores them.
+  migrate:
+    image: ghcr.io/${GHCR_OWNER}/krikbuzz-live-server:${IMAGE_TAG:-latest}
+    profiles: ["tools"]
+    environment: *server-env
+    command: ["node_modules/.bin/tsx", "src/db/migrate.ts"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  webfiles:
+    image: ghcr.io/${GHCR_OWNER}/krikbuzz-live-web:${IMAGE_TAG:-latest}
+    profiles: ["tools"]
+    volumes: ["webroot:/srv"]
+
+volumes:
+  pgdata:
+  audio:
+  webroot:
+  caddy_data:
+  caddy_config:
