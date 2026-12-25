@@ -1,38 +1,41 @@
-# Status: end of 23 Dec 2026
+# Status: 25 Dec 2026
 
-Deadline: submit 27 Dec before midnight. No scope cut.
+Deadline: submit 27 Dec before midnight. No scope cut. Everything below is committed on `main`; nothing has been pushed anywhere.
 
-## Done (committed)
-- Workspace: pnpm, TypeScript strict, Docker Compose (Postgres + Redis), CI check workflow.
-- docs/SPEC.md, CLAUDE.md, docs/DECISIONS.md, Claude stop hook (Node, Windows-safe).
-- packages/shared: Zod schemas for balls, routes, WebSocket messages, points rules.
-- Database schema and migration for every table in SPEC section 5.
-- Contract tests for every route in the brief (tests/contract). Run with `TARGET_URL` (not `BASE_URL`).
-- Auth: Argon2id, 24 h token, deny-by-default routes, admin from env, role ignored at sign-up. Auth and health contract tests pass (7/7).
-- Engine (packages/engine): seeded T20 rules, `scorecard(balls)`, `replay`, 1,000-match property tests. 11/11 pass. First innings average is about 159, with 6.7 wickets.
+## Checked today
+- `pnpm check` passes (types, lint, unit tests): client-core 17, worker 18, crowd 15, shared 11, web 3, engine 11, commentary 14, server 65.
+- Contract tests on the laptop (`TARGET_URL=http://localhost:3001 pnpm contract`): 9 files, 27 tests, all pass. They have **not** been run on a live link, because there is no deployment yet.
+- First page of the web app is 69 KB compressed; The Stands page is its own 27 KB chunk (limit for the first load is 170 KB).
 
-## Done but NOT committed (the commit was stopped)
-- packages/db (schema moved out of apps/server).
-- apps/worker: bowls `demo` every 2.5 s, saves the ball, locks the over in the same transaction, then publishes to Redis. Postgres advisory-lock leader election.
-- apps/server realtime: `MatchFeed` (last 1,000 balls, gap fill, 3 s poll), `Hub` (join, read, drain-queue order, seats, backpressure, heartbeat), `GET /api/matches`, `GET /api/matches/:id/balls`.
-- Hub unit tests, 10/10 pass. They include a test that shows the wrong join order losing a ball.
-- Contract tests balls, realtime and replay passed 8/8 against a local server and worker. The p50/p99 latency numbers were not captured.
+## Built (backend and tools)
+- Match engine, replay, simulator and the worker with leader election (P5 to P7).
+- Live hub, replay, two servers with Redis, Redis-drop test (P8, P9). See docs/REALTIME.md.
+- The crowd tool with all seven fan types, pre-made users, a self-check on its own event loop, `--record` and `--stay` (P10, P23 first step). Local runs of 1,000 and 5,000 fans passed. See docs/CROWD.md.
+- Lock experiment and the prediction path (P14, P15). See docs/LOCK-TEST.md.
+- Chat with moderation (P16).
+- Ask the match: slots, checker, rules-only answers (P18) and the 60-question test (P21): 40 correct, 20 correctly refused, 0 wrong numbers, 0 AI calls. See docs/EVAL.md.
+- Commentary, line library and match factory (P19).
+- TV Sync and the catch-up strip logic (P13). See docs/TVSYNC.md.
+- Radio clips (P27): over clips and the 90-second innings show, each listened to by speech-to-text before it is kept. The 30-match batch is still running (1,002 clips with audio across 25 of 30 matches at the last check). See docs/VOICE-CHECK.md.
+- The Stands playback (P22): recorded 1,000-fan run with a 15 s server outage, amber for missed seats. See docs/STANDS.md. Live mode comes last.
 
-## Failing (not built yet)
-- simulate route (401/403/200-202): contract `simulate.test.ts`
-- predictions, leaderboard, scoring: `predictions.test.ts`
-- chat, rate limit, moderation: `chat.test.ts`
-- ask the match: `ask.test.ts`
-- Not started: commentary, line library, planned matches, Radio, TV Sync, web UI, Stands, crowd tool, offline PWA, Azure deploy, README, video.
+## Not built yet
+- **Web UI stage, waiting on the owner's decisions on the look:** shell and design tokens (P11), live screen (P12), prediction, leaderboard and chat screens (P17), `/tv` page, TV Sync sheet, catch-up strip, receipts bottom sheet (P20), radio player (P28), offline app (P24), final polish (P25). `docs/DESIGN.md` does not exist yet.
+- **Azure and GitHub, waiting on the owner:** deploy (P4), the 10,000-fan runs and `docs/CROWD-REPORT.md` (P23), contract tests on the live link, CI service containers.
+- README (P26) and the walkthrough video. The README may use only numbers found in docs/.
+- The Stands live mode (`seen` message, collector, "Stop server 2" button), after everything else.
 
-## Needs attention
-- Git identity for this repo: shatadrumidey / shatadrumidey@gmail.com, set locally (this repo only). All 4 local commits are authored and committed by this identity. Nothing has been pushed.
-- A local server and worker may still be running from this session, plus Docker containers. Stop them if the ports are needed.
-- Minimum-worry items still open: `pnpm check` has no lint step yet. `docker-compose.prod.yml`, Caddy and the CI deploy do not exist.
+## Open items for the owner
+- Keep the team names Patna Pythons and Mumbai Monsoons?
+- Replace the 40 starter messages in `tests/moderation.json` with your own.
+- Approve the name-spelling map (`name-map.json` is empty).
+- Optional: the AI-router eval (about 25 Groq calls), and the factory `library` and `lines` runs with Groq.
+
+## Known limits
+- Local numbers only: one laptop, Docker Postgres and Redis, no network between the parts.
+- The radio batch needs an internet connection that stays up; a drop now stops the run cleanly and it can be rerun (saved clips are skipped).
 
 ## Next step (start here)
-1. Commit the uncommitted work above, then run `pnpm check`.
-2. Build `POST /api/matches/:id/simulate` (admin only). A pending `match_runs` row is already how the worker starts a fresh or `lab` run.
-3. Predictions with batched 50 ms inserts and `FOR SHARE`, plus the lock-test script (P14, P15). Then chat (P16) and Ask (P18).
-4. Then: Redis drop test and second server (P9), crowd tool v1 (P10), web UI.
-5. Create the Azure VM early tomorrow. Quota and region problems are slow to fix.
+1. Owner decides the look (UI stage), then build P11, P12, P17 and the other screens in that order.
+2. Owner says when and where to deploy (Azure), then P4, the contract tests on the live link, and P23.
+3. README and walkthrough video last, using numbers from docs/.
