@@ -105,6 +105,18 @@ export async function openJobs(db: Db, matchId: string, opts: { podcast?: boolea
   }));
 }
 
+/** The balance call is a plain fetch, so a dropped connection needs the same patience as a clip. Null means it could not be read. */
+async function balanceWithRetries(key: string, log: (m: string) => void): Promise<Awaited<ReturnType<typeof remainingCredits>> | null> {
+  for (let tryNo = 1; tryNo <= CONNECTION_TRIES; tryNo++) {
+    try { return await remainingCredits(key); } catch (e) {
+      log(`  connection problem reading the credit balance (${tryNo} of ${CONNECTION_TRIES}): ${(e as Error).message}`);
+      if (tryNo < CONNECTION_TRIES) await sleep(CONNECTION_WAIT_MS);
+    }
+  }
+  log("Stopping: the credit balance could not be read, so nothing more is made until the connection is back.");
+  return null;
+}
+
 export async function runRadio(opts: {
   db: Db; key: string; matchId: string; limit: number; kind?: string; podcast?: boolean; floor?: number; log: (m: string) => void;
 }): Promise<{ made: number; dropped: number; credits: number; stoppedEarly: boolean }> {
@@ -113,7 +125,8 @@ export async function runRadio(opts: {
   const todo = (await openJobs(db, matchId, opts)).slice(0, limit);
   let made = 0, dropped = 0, credits = 0, skipped = 0;
   for (const job of todo) {
-    const bal = await remainingCredits(key);
+    const bal = await balanceWithRetries(key, log);
+    if (!bal) return { made, dropped, credits, stoppedEarly: true };
     if (bal.remaining - estimateCredits(opts.podcast ? 9 : 1) < floor) {
       log(`Stopping: ${bal.remaining} credits left, and the floor is ${floor}.`);
       return { made, dropped, credits, stoppedEarly: true };

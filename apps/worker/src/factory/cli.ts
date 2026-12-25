@@ -110,7 +110,8 @@ async function main() {
       made += r.made; dropped += r.dropped; credits += r.credits;
       if (r.stoppedEarly) break;
     }
-    const after = await remainingCredits(key);
+    const after = await remainingCredits(key).catch(() => null);
+    if (!after) return log(`Done: ${made} clips, ${dropped} overs left as text only. The balance could not be read (no connection); it was ${bal.remaining} at the start.`);
     log(`Done: ${made} clips, ${dropped} overs left as text only, about ${credits} credits counted. Balance now ${after.remaining} (was ${bal.remaining}, used ${bal.remaining - after.remaining}).`);
   } else if (cmd === "radio-report") {
     const rows = await db.select().from(radioClips);
