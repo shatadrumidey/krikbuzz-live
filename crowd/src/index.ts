@@ -16,6 +16,7 @@ const { values } = parseArgs({
     "ramp-per-second": { type: "string", default: String(DEFAULTS.rampPerSecond) },
     out: { type: "string" },
     record: { type: "string" },
+    stay: { type: "boolean", default: false },
     users: { type: "string" },
     start: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
@@ -26,6 +27,7 @@ if (values.help) {
   console.log(`pnpm crowd --url http://localhost:3001 --match lab --fans 200 --mode uniform|match-day --minutes 3 --seed 1 --ramp-per-second 200 --out results.json
   --users path               pre-made test fans for the types that chat and predict (default crowd/users.json, made by pnpm crowd:users)
   --url a,b                  more than one server: fans spread over them, and move to the next when theirs goes down
+  --stay                     with --url a,b: a fan whose server goes down keeps trying that server and does not move to the other
   --record path              write the run for The Stands (one byte per seat per ball) to a file
   --start                    ask for a fresh match first (uses ADMIN_EMAIL and ADMIN_PASSWORD from the environment)`);
   process.exit(0);
@@ -37,7 +39,7 @@ if (values.start && !(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)) th
 const defaultUsers = fileURLToPath(new URL("../users.json", import.meta.url));
 const r = await runCrowd({
   url: values.url!, match: values.match!, fans: num("fans", values.fans!), minutes: num("minutes", values.minutes!),
-  rampPerSecond: num("ramp-per-second", values["ramp-per-second"]!), seed: num("seed", values.seed!), mode: values.mode, record: !!values.record,
+  rampPerSecond: num("ramp-per-second", values["ramp-per-second"]!), seed: num("seed", values.seed!), mode: values.mode, record: !!values.record, stay: values.stay,
   usersFile: values.users ?? (existsSync(defaultUsers) ? defaultUsers : undefined),
   startLab: values.start ? { email: process.env.ADMIN_EMAIL!, password: process.env.ADMIN_PASSWORD! } : undefined,
   log: (m) => console.log(m),

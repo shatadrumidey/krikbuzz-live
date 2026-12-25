@@ -25,6 +25,13 @@ describe("recording a run for The Stands", () => {
     expect([0, 1, 2, 3, 4].map((i) => cell(run, i, 2))).toEqual([EMPTY, EMPTY, encodeDelay(30), encodeDelay(30), LOST]);
   });
 
+  it("starts at the first ball most fans got live, so fans still joining do not look like an outage", () => {
+    const joining = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((seat) => ({ seat, seqs: s([10, 11, 12, 13]), delays: s(seat < 8 ? [NOT_LIVE, 20, 20, 20] : [20, 20, 20, 20]), checkTail: false }));
+    const run = buildStandsRun({ ...base, fans: joining })!;
+    expect(run.balls.map((b) => b.seq)).toEqual([11, 12, 13, 14]);
+    expect(run.balls[0]!.atMs).toBe(0);
+  });
+
   it("seats of the second server go to the right half, whatever the number of seats used", () => {
     const run = buildStandsRun({ ...base, fans: [{ seat: 0, seqs: s([10]), delays: s([8]), checkTail: false }, { seat: 10_003, seqs: s([10]), delays: s([8]), checkTail: false }] })!;
     expect(run.perHalf).toBe(4);

@@ -1,7 +1,7 @@
 import { EMPTY, LATER, LOST, SLOT_MS, lightOrder, litAtMs, seatLayout } from "@krikbuzz/shared/stands";
 import type { RunView } from "./playback.js";
 
-export const COLOURS = { night: "#0E1512", lit: "#A9EBC0", dim: "#43524A", empty: "#17211B", later: "#2A332E", missed: "#B3202C" } as const;
+export const COLOURS = { night: "#0E1512", lit: "#A9EBC0", dim: "#43524A", empty: "#17211B", later: "#2A332E", missed: "#E0A030" } as const;
 const ASPECT = 0.6;
 
 /** One canvas, one dot per seat. Only the seats that change are painted, so a wave costs a few hundred small rectangles a frame. */

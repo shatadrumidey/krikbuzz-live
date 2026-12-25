@@ -12,7 +12,7 @@ import { verifyFan } from "./verify.js";
 
 export type Options = {
   url: string; match: string; fans: number; minutes: number; rampPerSecond: number; seed: number;
-  mode: "uniform" | "match-day"; record?: boolean; usersFile?: string; startLab?: { email: string; password: string };
+  mode: "uniform" | "match-day"; record?: boolean; stay?: boolean; usersFile?: string; startLab?: { email: string; password: string };
   log?: (m: string) => void;
 };
 
@@ -80,7 +80,7 @@ export async function runCrowd(o: Options) {
   const tokens: string[] = o.usersFile ? (JSON.parse(readFileSync(o.usersFile, "utf8")) as { tokens: string[] }).tokens : [];
   const tokenCursor = { n: 0 };
   const env: Env = {
-    wsUrls, url: o.url, match: o.match, rng, stats, liveDelay, slowDelay,
+    wsUrls, stay: !!o.stay, url: o.url, match: o.match, rng, stats, liveDelay, slowDelay,
     offset: () => controller.offset, latestSeq: () => controller.latestSeq, stopped: () => stopped,
     tokenFor: () => (tokens.length ? tokens[tokenCursor.n++ % tokens.length]! : null),
   };

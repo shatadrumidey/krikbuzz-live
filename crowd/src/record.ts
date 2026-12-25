@@ -13,9 +13,14 @@ export type RecordInput = {
   match: string; servers: number; recordedAt: string; machine?: string; note?: string;
 };
 
-/** Drops the balls at the start that nobody got live: a new fan catches up on the whole previous run first, which is not a wave. */
+const LIVE_SHARE = 0.9;
+
+/** Drops the balls at the start until most fans got one live: a new fan catches up on the whole previous run first, and fans still joining would look like an outage. */
 export function trimToLive(run: StandsRun): StandsRun {
-  const live = (b: StandsRun["balls"][number]) => decodeSeats(b.seats, run.perHalf).some((v) => v >= 1 && v < LATER);
+  const live = (b: StandsRun["balls"][number]) => {
+    const seats = decodeSeats(b.seats, run.perHalf).filter((v) => v !== EMPTY);
+    return seats.length > 0 && seats.filter((v) => v < LATER).length >= seats.length * LIVE_SHARE;
+  };
   const first = run.balls.findIndex(live);
   if (first <= 0) return run;
   const balls = run.balls.slice(first);

@@ -18,6 +18,8 @@ export type Stats = {
 export type Env = {
   /** One address per server. A fan that loses its server tries the next, as a load balancer would. */
   wsUrls: string[];
+  /** A fan keeps trying its own server instead of moving to the next one. */
+  stay: boolean;
   url: string;
   match: string;
   rng: Rng;
@@ -80,7 +82,7 @@ export class Fan {
       if (this.ws !== ws) return;
       this.connected = false;
       if (opened && this.wantConnected) this.env.stats.serverClosed++;
-      if (this.wantConnected) this.shift++;
+      if (this.wantConnected && !this.env.stay) this.shift++;
       this.ws = null;
       if (this.wantConnected && !this.env.stopped()) this.retry(500 + this.env.rng() * 2500);
     });
