@@ -2,6 +2,8 @@ import type { ZodType } from "zod";
 
 /** Free-tier models only. Confirm the ids on your own account page before adding a key. */
 export const GROQ_MODEL = "openai/gpt-oss-20b";
+/** A stronger model for writing lines ahead of time. It has its own daily allowance on the same key. */
+export const GROQ_WRITER = { model: "openai/gpt-oss-120b", temperature: 0.8 };
 export const GEMINI_MODEL = "gemini-2.5-flash-lite";
 export const DEFAULT_TIMEOUT_MS = 1500;
 export const FAILURES_BEFORE_PAUSE = 5;
@@ -21,17 +23,17 @@ export interface QuotaStore {
 
 export type Env = { GROQ_API_KEY?: string; GEMINI_API_KEY?: string };
 
-export function configuredProviders(env: Env, fetchFn: typeof fetch = fetch): Provider[] {
+export function configuredProviders(env: Env, fetchFn: typeof fetch = fetch, groq = { model: GROQ_MODEL, temperature: 0 }): Provider[] {
   const out: Provider[] = [];
   if (env.GROQ_API_KEY) {
     out.push({
-      name: "groq", model: GROQ_MODEL, dailyLimit: 90,
+      name: "groq", model: groq.model, dailyLimit: 90,
       async send(system, user, signal) {
         const res = await fetchFn("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST", signal,
           headers: { "content-type": "application/json", authorization: `Bearer ${env.GROQ_API_KEY}` },
           body: JSON.stringify({
-            model: GROQ_MODEL, temperature: 0, response_format: { type: "json_object" },
+            model: groq.model, temperature: groq.temperature, reasoning_effort: "low", response_format: { type: "json_object" },
             messages: [{ role: "system", content: system }, { role: "user", content: user }],
           }),
         });

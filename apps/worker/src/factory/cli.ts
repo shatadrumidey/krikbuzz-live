@@ -1,22 +1,36 @@
 import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { asc, eq, sql as dsql } from "drizzle-orm";
-import { configuredProviders } from "@krikbuzz/ai";
+import { GROQ_WRITER, configuredProviders } from "@krikbuzz/ai";
 import { DEFAULT_TEAMS, type EngineBall, scorecard } from "@krikbuzz/engine";
 import { LinePicker, buildLibrary, fill, situationOf, slotValues } from "@krikbuzz/commentary";
 import { connect, lineLibrary, pgQuota, plannedBalls, plannedMatches, radioClips } from "@krikbuzz/db";
 import { DATABASE_URL } from "../config.js";
 import { makeAsk } from "./ai.js";
-import { LINES_PER_KEY, growLibrary, planKeys } from "./library.js";
+import { KEYS_PER_CALL, LINES_PER_KEY, growLibrary, planKeys, wellPlaced } from "./library.js";
 import { writeLinesFor } from "./lines.js";
 import { createPlannedMatches } from "./planned.js";
 import { ffmpegAvailable } from "./radio/audio.js";
 import { remainingCredits } from "./radio/gradium.js";
 import { CREDIT_FLOOR, estimateCredits, openJobs, refusedForDate, runRadio } from "./radio/radio.js";
 
+// committed, so the lines reach the live site with a push
+const AI_LIBRARY_FILE = fileURLToPath(new URL("../../../../packages/commentary/src/ai-library.json", import.meta.url));
+
+async function saveLibrary(): Promise<void> {
+  const out: Record<string, string[]> = {};
+  for (const r of await db.select().from(lineLibrary).orderBy(asc(lineLibrary.id))) {
+    if (wellPlaced(r.template)) (out[r.situation] ??= []).push(r.template);
+  }
+  writeFileSync(AI_LIBRARY_FILE, JSON.stringify(out, null, 1) + "\n");
+  log(`Saved ${Object.values(out).flat().length} lines to packages/commentary/src/ai-library.json.`);
+}
+
 const USAGE = `Usage: pnpm factory <command>
   matches --count N          play N matches in private and store them (no AI)
   library [--yes] [--max-calls N]   ask the AI for ${LINES_PER_KEY} lines per situation (prints an estimate; needs --yes)
   lines [--yes] [--max-calls N]     ask the AI for a line per planned ball, 4 overs per call (prints an estimate; needs --yes)
+  export-library             write the saved AI lines to the committed file (no AI)
   report [--match ID]        print one planned match with its commentary, for reading
   radio [--match ID | --matches N] [--floor N] [--limit-overs N] [--kind wicket|big|quiet|normal] [--podcast] [--yes] [--allow-paid]
                              --matches N does the first N planned matches (over clips, then both shows); --floor N stops at N credits left (default 10000)
@@ -50,13 +64,17 @@ async function main() {
     const keys = planKeys();
     const have = new Map<string, number>();
     for (const r of await db.select().from(lineLibrary)) have.set(r.situation, (have.get(r.situation) ?? 0) + 1);
-    const needed = keys.filter((k) => (have.get(k) ?? 0) < LINES_PER_KEY).length;
-    log(`${keys.length} situations planned, ${needed} still need lines: about ${needed} AI calls.`);
+    const needed = keys.filter((k) => (have.get(k) ?? 0) < 3).length;
+    log(`${keys.length} situations planned, ${needed} still need lines: about ${Math.ceil(needed / KEYS_PER_CALL)} AI calls.`);
     log(providerSummary());
     if (!flag("yes")) return log("Estimate only. Run again with --yes to start. It saves after every call and can be run again tomorrow.");
     if (!providers.length) return;
-    const stats = await growLibrary({ db, ask: makeAsk(providers, quota, "line_library"), keys, maxCalls: Number(value("max-calls")) || undefined, log });
+    const writers = configuredProviders(process.env, fetch, GROQ_WRITER);
+    const stats = await growLibrary({ db, ask: makeAsk(writers, quota, "line_library"), keys, maxCalls: Number(value("max-calls")) || undefined, log });
     log(`Done: ${stats.calls} calls, ${stats.added} lines kept, ${stats.rejected} rejected${stats.stoppedEarly ? ". Stopped early (daily limit or no answer); run again later." : "."}`);
+    await saveLibrary();
+  } else if (cmd === "export-library") {
+    await saveLibrary();
   } else if (cmd === "lines") {
     const matches = await db.select({ id: plannedMatches.id }).from(plannedMatches).orderBy(asc(plannedMatches.id));
     const open = await db.select({ id: plannedBalls.matchId, left: dsql<number>`count(*)::int` }).from(plannedBalls)

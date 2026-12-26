@@ -3,7 +3,7 @@ export { FLAGS, RESULTS, SHOT_GROUPS, phaseOf, poolKeys, resultOf, situationOf }
 export type { BallLike, Flag, Phase, Result, ShotGroup, Situation } from "./situation.js";
 export { MAX_LINE_CHARS, allowedSlots, checkLine, fill, nearDuplicate, slotValues, slotsIn } from "./lines.js";
 export type { LineCheck, SlotValues } from "./lines.js";
-export { LinePicker, RECENT_BALLS, SEED_LIBRARY, buildLibrary } from "./picker.js";
+export { AI_LIBRARY, LinePicker, RECENT_BALLS, SEED_LIBRARY, buildLibrary } from "./picker.js";
 export type { Library, Line } from "./picker.js";
 export { SUMMARY_SENTENCES, checkSummarySentence, describeHighlights, pickHighlights, slotsFor, summarySeed } from "./summary.js";
 export type { Highlight, NameStyle, Say } from "./summary.js";

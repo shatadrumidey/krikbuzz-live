@@ -14,7 +14,7 @@ describe("checker", () => {
     let n = 0;
     for (const [key, lines] of Object.entries(SEED_LIBRARY)) {
       for (const t of lines) { expect(checkLine(key, t, squad), `${key}: ${t}`).toEqual({ ok: true }); n++; }
-      expect(lib[key]?.length).toBe(new Set(lines).size);
+      expect(lib[key]).toEqual(expect.arrayContaining(lines));
     }
     expect(n).toBeGreaterThan(350);
   });

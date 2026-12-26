@@ -1,5 +1,6 @@
 import type { Teams } from "@krikbuzz/engine";
 import type { Ball } from "@krikbuzz/shared";
+import aiLibrary from "./ai-library.json" with { type: "json" };
 import library from "./library.json" with { type: "json" };
 import { checkLine, fill, slotValues } from "./lines.js";
 import { type BallLike, type Situation, poolKeys, situationOf } from "./situation.js";
@@ -10,12 +11,15 @@ export const RECENT_BALLS = 40;
 const MIN_FRESH = 3;
 
 export const SEED_LIBRARY: Library = library as Library;
+export const AI_LIBRARY: Library = aiLibrary as Library;
 
-/** Seed lines plus any extra lines (from the database), keeping only lines that pass the checker. */
+const BUILT_IN = new Set(Object.values(SEED_LIBRARY).flat());
+
+/** Built-in, saved AI and database lines, keeping only those that pass the checker. */
 export function buildLibrary(teams: Teams, extra: Library = {}): Library {
   const squad = squadWords(teams);
   const out: Library = {};
-  for (const source of [SEED_LIBRARY, extra]) {
+  for (const source of [SEED_LIBRARY, AI_LIBRARY, extra]) {
     for (const [key, lines] of Object.entries(source)) {
       for (const t of lines) {
         if (!checkLine(key, t, squad).ok) continue;
@@ -47,22 +51,28 @@ export class LinePicker {
     const values = slotValues(ball, s);
     const keys = poolKeys(s);
     const usable: Array<{ key: string; template: string; text: string }> = [];
-    const gathered = (restrictTo: (t: string) => boolean) => {
+    const gathered = (from: string[], allow: (t: string) => boolean) => {
       const out: typeof usable = [];
-      for (const key of keys) {
+      for (const key of from) {
         for (const template of this.lib[key] ?? []) {
           const text = fill(template, values);
-          if (text !== null && restrictTo(template)) out.push({ key, template, text });
+          if (text !== null && allow(template)) out.push({ key, template, text });
         }
         if (out.length >= MIN_FRESH) break;
       }
       return out;
     };
-    const fresh = gathered((t) => !this.recent.includes(t));
-    usable.push(...fresh);
+    const unused = (t: string) => !this.recent.includes(t);
+    const written = (t: string) => unused(t) && !BUILT_IN.has(t);
+    // AI-written lines go first, but a milestone ball keeps a milestone line
+    const flagged = keys.slice(0, s.flags.length);
+    for (const [from, allow] of [[flagged, written], [flagged, unused], [keys, written], [keys, unused]] as const) {
+      usable.push(...gathered(from, allow));
+      if (usable.length > 0) break;
+    }
     if (usable.length === 0) {
       // every line was used lately: take the one used longest ago
-      const all = gathered(() => true);
+      const all = gathered(keys, () => true);
       all.sort((a, b) => this.recent.lastIndexOf(a.template) - this.recent.lastIndexOf(b.template));
       usable.push(...all.slice(0, 1));
     }
