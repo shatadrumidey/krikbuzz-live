@@ -1,0 +1,23 @@
+{
+ "over": [
+  "Over {over} saw a blistering {runs} come off the bowling of {bowler}.",
+  "In over {over}, {bowler} was hit for {runs}.",
+  "During over {over} the batting side piled on {runs} off {bowler}.",
+  "Over {over} turned disastrous as {bowler} yielded {runs}.",
+  "In the pivotal over {over}, {bowler} conceded {runs}."
+ ],
+ "partnership": [
+  "A towering stand between {batter1} and {batter2} produced {runs} from {balls}.",
+  "The biggest partnership featured {batter1} and {batter2} adding {runs} in {balls}.",
+  "A relentless duo of {batter1} and {batter2} accumulated {runs} in {balls}.",
+  "Together, {batter1} and {batter2} amassed {runs} across {balls}.",
+  "The biggest stand of the innings: {batter1} and {batter2} with {runs} in {balls}."
+ ],
+ "wicket": [
+  "{batter} went down with {runs} after {balls}, {how}.",
+  "{batter} fell for {runs} after {balls}, before {how}.",
+  "{batter} fell for {runs} off {balls}, {how}.",
+  "{batter} was out for {runs} in {balls}, {how}.",
+  "{batter} exited with {runs} in {balls}, {how}."
+ ]
+}

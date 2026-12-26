@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TEAMS, playMatch } from "@krikbuzz/engine";
-import { AI_LIBRARY, LinePicker, SEED_LIBRARY, buildLibrary, checkLine, situationOf, squadWords } from "./index.js";
+import { AI_LIBRARY, AI_SUMMARY_SENTENCES, LinePicker, SEED_LIBRARY, buildLibrary, checkLine, checkSummarySentence, describeHighlights, situationOf, squadWords } from "./index.js";
 
 const squad = squadWords(DEFAULT_TEAMS);
 const first = () => 0;
@@ -34,5 +34,17 @@ describe("AI-written lines", () => {
     const { ball, earlier } = find((s) => s.flags[0] === "freehit");
     const picker = new LinePicker({ "flag.freehit": SEED_LIBRARY["flag.freehit"]!, [situationOf(ball, earlier).result]: [written] }, first);
     expect(SEED_LIBRARY["flag.freehit"]).toContain(picker.pick(ball, earlier).template);
+  });
+});
+
+describe("AI-written innings summaries", () => {
+  it("pass the checker, and are the ones an innings is described with", () => {
+    for (const [kind, list] of Object.entries(AI_SUMMARY_SENTENCES)) {
+      expect(list.length, kind).toBeGreaterThanOrEqual(5);
+      for (const t of list) expect(checkSummarySentence(kind as keyof typeof AI_SUMMARY_SENTENCES, t), t).toBeNull();
+    }
+    const stand = { kind: "partnership" as const, batter1: "A", batter2: "B", runs: 40, balls: 30 };
+    const filled = AI_SUMMARY_SENTENCES.partnership.map((t) => t.replace("{batter1}", "A").replace("{batter2}", "B").replace("{runs}", "40 runs").replace("{balls}", "30 balls"));
+    for (let n = 0; n < 20; n++) expect(filled).toContain(describeHighlights([stand], `seed ${n}`)[0]);
   });
 });

@@ -1,4 +1,5 @@
 import { DEFAULT_TEAMS, type EngineBall, scorecard } from "@krikbuzz/engine";
+import aiSummaries from "./ai-summaries.json" with { type: "json" };
 import { forbiddenIn, squadWords } from "./words.js";
 
 export type Highlight =
@@ -71,6 +72,9 @@ export const SUMMARY_SENTENCES: Record<Highlight["kind"], string[]> = {
   ],
 };
 
+/** Written ahead by a model, read through, and held to the same checker. Used before the hand-written ones. */
+export const AI_SUMMARY_SENTENCES: Record<Highlight["kind"], string[]> = aiSummaries;
+
 const ALLOWED: Record<Highlight["kind"], string[]> = {
   over: ["over", "runs", "bowler"],
   partnership: ["batter1", "batter2", "runs", "balls"],
@@ -110,7 +114,7 @@ export function slotsFor(h: Highlight, style: NameStyle, say: Say = String): Rec
 /** The card text for an innings: one sentence per highlight. `seed` only picks between equally good sentences. */
 export function describeHighlights(highlights: Highlight[], seed: string, style: NameStyle = "full", say: Say = String): string[] {
   return highlights.map((h) => {
-    const list = SUMMARY_SENTENCES[h.kind];
+    const list = AI_SUMMARY_SENTENCES[h.kind].length ? AI_SUMMARY_SENTENCES[h.kind] : SUMMARY_SENTENCES[h.kind];
     const slots = slotsFor(h, style, say);
     return list[hash(`${seed}:${h.kind}`) % list.length]!.replace(SLOT, (_, k: string) => slots[k]!);
   });
