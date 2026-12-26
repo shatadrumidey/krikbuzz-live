@@ -3,7 +3,7 @@ import type { Outcome } from "../lib/view.js";
 
 export const tabs = ["Feed", "Score", "Chat", "Ask"] as const;
 export type Tab = (typeof tabs)[number];
-type Glyph = Tab | "menu" | "radio" | "send" | "arrow" | "close" | "play" | "trophy" | "ball" | "bowled" | "duck";
+type Glyph = "mic" | Tab | "menu" | "radio" | "send" | "arrow" | "close" | "play" | "trophy" | "ball" | "bowled" | "duck";
 
 export function Icon({ name, filled = false, size = 22 }: { name: Glyph; filled?: boolean; size?: number }) {
   const inner = filled ? "#455447" : "currentColor";
@@ -16,6 +16,7 @@ export function Icon({ name, filled = false, size = 22 }: { name: Glyph; filled?
     // The three lines of a menu, standing up as stumps with their bails
     menu: <g strokeWidth="2.200"><path d="M6 9v11.500M12 9v11.500M18 9v11.500" /><path className="k-bail k-bail-left" d="M6 4.800h4.300" /><path className="k-bail k-bail-right" d="M13.700 4.800H18" /></g>,
     radio: <><rect x="4" y="8" width="16" height="12" rx="3" /><path d="m7 8 10-4m-3 8h3m-3 4h3" /><circle cx="9" cy="14" r="2" /></>,
+    mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0m-7 7v3" /></>,
     send: <path d="m4 4 16 7.2a.9.9 0 0 1 0 1.6L4 20l2-6 8-2-8-2-2-6Z" fill="currentColor" strokeWidth=".8" />,
     arrow: <path d="M5 12h13m-5-5 5 5-5 5" />,
     close: <path d="m6 6 12 12M18 6 6 18" />,

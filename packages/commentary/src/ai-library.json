@@ -8,13 +8,51 @@
   "{bowler} secures a dot, the score remains untouched.",
   "{batter} gets a quiet delivery, {bowler} stays disciplined.",
   "{batter} faces a non‑scoring ball, {bowler} stays tight.",
-  "{bowler} delivers a clean ball, the total holds steady."
+  "{bowler} delivers a clean ball, the total holds steady.",
+  "No run comes off the bat, {bowler} stays disciplined.",
+  "{bowler} delivers a dot ball, score unchanged.",
+  "Nothing added, {bowler} maintains pressure.",
+  "No run registered, {bowler} holds firm.",
+  "{bowler} forces a quiet delivery, score static.",
+  "{bowler} restricts any gain, score remains level.",
+  "Score unchanged as {bowler} holds the line.",
+  "Nothing added, {bowler} continues to press.",
+  "Score stays flat, {bowler} remains tight.",
+  "{bowler} keeps it tight, nothing added to the score.",
+  "No run added, {bowler} maintains control.",
+  "Nothing comes off the bat, {bowler} stays economical.",
+  "{bowler} forces a dot, the tally stays level.",
+  "No addition to the total, {bowler} is disciplined.",
+  "{bowler} bowls a dot, the scoreboard silent.",
+  "Nothing to add, {bowler} keeps the pressure on.",
+  "No run emerges, {bowler} stays tight.",
+  "{bowler} yields no run, the total unchanged.",
+  "Score stays flat as {bowler} holds firm."
  ],
  "one": [
   "{batter} taps it {zone}, and they hustle for a run.",
   "{batter} pushes it {zone} and they scramble for a run.",
   "{batter} meets {bowler} and they dash for a quick run.",
-  "Speedy running after {batter} works it {zone}."
+  "Speedy running after {batter} works it {zone}.",
+  "Quick run taken, ends swapped swiftly.",
+  "A swift turnover of ends after the run.",
+  "They sprint a run and swap ends instantly.",
+  "Rapid run completed, ends now reversed.",
+  "They dash for a run, ends now opposite.",
+  "Ends swapped after a swift dash.",
+  "A swift run forces a quick change of ends.",
+  "Rapid turnover as they run and swap.",
+  "Fast run sees them change ends promptly.",
+  "{batter} runs quick and they swap ends.",
+  "{batter} picks up a quick run, ends exchanged.",
+  "A rapid run lets them trade ends.",
+  "{batter} grabs a quick run, ends now swapped.",
+  "They hustle a run and swap ends promptly.",
+  "{batter} secures a swift run, ends switched.",
+  "They exchange ends after a swift run.",
+  "A speedy run results in a change of ends.",
+  "{batter} picks up a rapid run, ends now swapped.",
+  "They flip ends with a quick run."
  ],
  "two": [
   "Good running, they come back for another.",
@@ -22,35 +60,59 @@
   "They hustle back, the score ticks up again.",
   "They dash back, the tally climbs a notch.",
   "They rush back, the total nudges upward.",
-  "They sprint back, the total climbs a step."
+  "They sprint back, the total climbs a step.",
+  "They sprint back for a second run.",
+  "Excellent effort, they come back again.",
+  "Sharp running, they go for more.",
+  "They sprint back, adding another run.",
+  "Good footwork, they take another run.",
+  "Sharp sprint, they go for another."
  ],
  "three": [
   "{batter} meets {bowler} and they sprint for several runs.",
   "A flurry of runs follows {batter}'s hit {zone}.",
-  "{batter} works it {zone}, they race for several runs."
+  "{batter} works it {zone}, they race for several runs.",
+  "Hard running, they push for more runs.",
+  "Strong effort, they run for several runs.",
+  "They charge hard, picking up more runs.",
+  "They push hard, grabbing more runs.",
+  "They hustle hard, adding to the score.",
+  "They race hard, adding more runs."
  ],
  "four": [
-  "{batter} redirects {bowler}'s ball and it glides to the rope",
-  "{batter} meets the delivery from {bowler} and it glides to the boundary"
+  "{batter} redirects {bowler}'s ball and it glides to the rope.",
+  "{batter} meets the delivery from {bowler} and it glides to the boundary.",
+  "{batter} rolls it {zone} to the boundary.",
+  "{batter} sends it to the rope, boundary confirmed.",
+  "The ball rolls to the rope, boundary awarded.",
+  "{batter} takes it to the rope, boundary secured.",
+  "The ball kisses the rope, boundary granted.",
+  "{batter} slides it to the rope, boundary added.",
+  "Boundary rope reached, score climbs."
  ],
  "six": [
-  "{batter} launches {bowler}'s delivery straight over the rope",
-  "{batter} sends {bowler}'s ball soaring past the boundary",
-  "{batter} smacks {bowler}'s ball right over the boundary",
-  "{batter} blasts {bowler}'s ball clean over the rope",
-  "{batter} sends {bowler}'s ball flying beyond the rope"
+  "{batter} launches {bowler}'s delivery straight over the rope.",
+  "{batter} sends {bowler}'s ball soaring past the boundary.",
+  "{batter} smacks {bowler}'s ball right over the boundary.",
+  "{batter} blasts {bowler}'s ball clean over the rope.",
+  "{batter} sends {bowler}'s ball flying beyond the rope.",
+  "{batter} rockets it {zone}.",
+  "{batter} sends it soaring {zone}.",
+  "That ball flies {zone} from {batter}.",
+  "{batter} blasts it {zone} without a bounce.",
+  "{batter} lifts it {zone} cleanly."
  ],
  "wide": [
-  "{batter} watches as {bowler} sends a wide delivery",
-  "{batter} lets {bowler}'s wide pitch pass by",
-  "{batter} sees {bowler}'s delivery drift out of reach",
-  "{batter} ignores {bowler}'s ball, it sails wide",
-  "{batter} lets the wide from {bowler} go unplayed",
-  "{batter} lets the delivery from {bowler} pass by",
-  "{batter} lets the ball from {bowler} drift wide",
-  "{batter} watches the wide from {bowler} go by",
-  "{batter} watches as {bowler} bowls out of reach",
-  "{batter} lets {bowler}'s wide go past"
+  "{batter} watches as {bowler} sends a wide delivery.",
+  "{batter} lets {bowler}'s wide pitch pass by.",
+  "{batter} sees {bowler}'s delivery drift out of reach.",
+  "{batter} ignores {bowler}'s ball, it sails wide.",
+  "{batter} lets the wide from {bowler} go unplayed.",
+  "{batter} lets the delivery from {bowler} pass by.",
+  "{batter} lets the ball from {bowler} drift wide.",
+  "{batter} watches the wide from {bowler} go by.",
+  "{batter} watches as {bowler} bowls out of reach.",
+  "{batter} lets {bowler}'s wide go past."
  ],
  "noball": [
   "{bowler} oversteps and a penalty is awarded.",
@@ -58,19 +120,37 @@
   "{bowler} steps too far, penalty awarded to the batting side.",
   "{bowler} commits a foot fault, penalty added.",
   "{bowler} oversteps the line, penalty awarded.",
-  "{bowler} commits a front‑foot overstep, penalty granted."
+  "{bowler} commits a front‑foot overstep, penalty granted.",
+  "{bowler} oversteps, a run is awarded.",
+  "Penalty run after {bowler}'s overstep.",
+  "A run added due to {bowler}'s overstep.",
+  "Run added because {bowler} overstepped.",
+  "Penalty run awarded after {bowler}'s foot fault.",
+  "A run is granted after {bowler} oversteps."
  ],
  "bye": [
   "{batter} takes a run after a clean miss from {bowler}.",
   "{batter} sprints for a run as {bowler}'s delivery goes through.",
-  "No contact and {batter} runs, {bowler} unable to stop it."
+  "No contact and {batter} runs, {bowler} unable to stop it.",
+  "{batter} watches the delivery slip by, they sprint for a run.",
+  "{batter} misses the ball entirely, they dash for a run.",
+  "{batter} doesn't connect, they hustle for a run.",
+  "{batter} doesn't touch it, they dash to the other end.",
+  "{batter} misses it, they run hard for a run.",
+  "{batter} lets it go, they hustle for a run."
  ],
  "legbye": [
   "{batter} runs after the ball brushes the pad, no bat involved.",
   "{batter} hustles for a run when the ball contacts the pad from {bowler}.",
   "A quick run as {batter} capitalises on a pad hit from {bowler}.",
   "{batter} grabs a run when the ball strikes the pad, courtesy of {bowler}.",
-  "{batter} sprints for a run after a pad deflection off {bowler}'s delivery."
+  "{batter} sprints for a run after a pad deflection off {bowler}'s delivery.",
+  "{batter} feels the ball on the body, they dash for a run.",
+  "{batter} sees the deflection, they run quickly.",
+  "{batter} feels it hit the body, they hustle to the other end.",
+  "{batter} sees the ball off the pad, they take off.",
+  "{batter} feels the deflection, they dash for a run.",
+  "{batter} watches the bounce, they hustle for a run."
  ],
  "w_bowled": [
   "A clean bowled dismissal as {bowler} hits the stumps for {out}.",
@@ -78,7 +158,15 @@
   "{out} is bowled, the delivery from {bowler} hits the wickets cleanly.",
   "{bowler} bowls {out} cleanly, the stumps shattered in the process.",
   "{out} is out bowled, the ball from {bowler} finds the wickets.",
-  "{out} is dismissed bowled as {bowler} hits the stumps directly."
+  "{out} is dismissed bowled as {bowler} hits the stumps directly.",
+  "{out} is bowled cleanly by {bowler}.",
+  "{out} is dismissed as the ball hits the wickets.",
+  "{out} is out as the stumps are struck.",
+  "{out} is bowled, the wickets are disturbed.",
+  "{out} is out, the bails are dislodged.",
+  "{out} sees the ball hit the stumps directly.",
+  "{out} is dismissed, the wickets are hit.",
+  "{out} is out as the bails fall."
  ],
  "w_caught": [
   "What a catch by {fielder} off {bowler}'s delivery!",
@@ -90,7 +178,14 @@
   "{batter} is dismissed, {fielder} was in the right spot.",
   "A textbook catch by {fielder} ends {batter}'s innings.",
   "{bowler} gets the wicket, {fielder} does the catching work.",
-  "{batter} is out, a perfect catch by {fielder} from {bowler}."
+  "{batter} is out, a perfect catch by {fielder} from {bowler}.",
+  "{out} is caught by {fielder} off {bowler}'s delivery.",
+  "{out} is dismissed as {fielder} takes the catch.",
+  "{out} is out, {fielder} holds the ball securely.",
+  "{out} is caught cleanly by {fielder}.",
+  "{out} is dismissed, {fielder} claims the ball.",
+  "{out} is caught, {fielder} completes the grab.",
+  "{out} is out, {fielder} takes the catch."
  ],
  "w_runout": [
   "{batter} is run out, a swift throw from {fielder}!",
@@ -100,7 +195,12 @@
   "{fielder} nails the run‑out, {batter} is out.",
   "Quick work by {fielder} dismisses {batter}.",
   "A clean run‑out by {fielder} ends {batter}'s run.",
-  "That run‑out by {fielder} spells the end for {batter}."
+  "That run‑out by {fielder} spells the end for {batter}.",
+  "{batter} misses his ground, {fielder} completes the dismissal.",
+  "{batter} is run out, {fielder} delivers the throw.",
+  "{batter} is dismissed run out, {fielder} makes the play.",
+  "{batter} is run out, {fielder} sends the ball home.",
+  "{batter} is run out, {fielder} gets the ball in time."
  ],
  "w_stumped": [
   "A swift stumping by {fielder} dismisses {batter}.",
@@ -135,6 +235,37 @@
   "The board lights up for {batter}'s {milestone}.",
   "That swing earns {batter} {milestone}.",
   "The moment arrives as {batter} secures {milestone}.",
-  "The scoreboard shows {batter} with {milestone}."
+  "The scoreboard shows {batter} with {milestone}.",
+  "{batter} celebrates {milestone} with a grin!",
+  "What a moment as {batter} reaches {milestone}!",
+  "{batter} reaches {milestone} with flair!",
+  "{batter} claims {milestone} with style!",
+  "{batter} celebrates reaching {milestone}!"
+ ],
+ "five": [
+  "A misfield gives away a bundle of runs.",
+  "A wild throw adds to the total.",
+  "That error gifts runs to the batting side.",
+  "A fielding lapse adds runs easily.",
+  "A fielding slip hands runs to the batters.",
+  "A mistake in the field yields runs."
+ ],
+ "w_lbw": [
+  "{batter} is given out lbw by {bowler}.",
+  "{batter} falls leg before wicket to {bowler}.",
+  "{batter} dismissed lbw, {bowler} nails it.",
+  "{batter} given out lbw by {bowler} after pad strike.",
+  "{batter} falls lbw, {bowler} claims the prize.",
+  "{batter} out lbw, {bowler} gets the call."
+ ],
+ "flag.hattrick": [
+  "{bowler} strikes again, another wicket!",
+  "{bowler} claims another wicket, {out} departs!",
+  "{bowler} bags yet another wicket!"
+ ],
+ "flag.freehit": [
+  "{batter} steps up on a free hit!",
+  "{batter} faces a free hit!",
+  "{batter} is on a free hit!"
  ]
 }

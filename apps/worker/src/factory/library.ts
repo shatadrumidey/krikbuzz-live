@@ -8,7 +8,10 @@ import { type Ask, STOP_AFTER_EMPTY_ANSWERS } from "./ai.js";
 
 export const LINES_PER_KEY = 16;
 /** A situation with this many kept lines is done: asking again costs a request for little gain. */
-const MIN_LINES_PER_KEY = 8;
+const MIN_LINES_PER_KEY = 10;
+/** A line is not repeated within 40 balls, so a result that comes up often needs many more. */
+const TARGETS: Record<string, number> = { dot: 32, one: 32, two: 14, four: 18, six: 14, w_caught: 14 };
+const targetFor = (key: string) => TARGETS[key] ?? MIN_LINES_PER_KEY;
 
 /** One general pool per result and one per flag. Pools for single shots came out too often wrong to use. */
 export function planKeys(): string[] {
@@ -21,7 +24,7 @@ const MEANING: Record<string, string> = {
   one: "the batters run a quick run and change ends; not a boundary",
   two: "the batters run and come back for another, adding to the score. Plain short commentary such as: good running, they come back for another. Do not write the words two, pair, double or couple. The ball does NOT reach the rope",
   three: "the batters run hard and get more than a pair; the ball does NOT reach the rope",
-  four: "the ball runs along the ground or bounces to the boundary rope",
+  four: "the ball reaches the boundary rope without clearing it. Do not say how softly or hard it was played",
   five: "a fielding mistake or wild throw gives away a bundle of runs",
   six: "the ball is hit clean over the boundary without bouncing",
   wide: "the bowler sends it too wide of the batter to reach; the batter does not hit it",
@@ -30,14 +33,14 @@ const MEANING: Record<string, string> = {
   legbye: "the ball comes off the batter's pad or body, not the bat, and the batters run",
   w_bowled: "the batter is out bowled: the ball hits the stumps",
   w_caught: "the batter is out caught by a fielder",
-  w_lbw: "the batter is out leg before wicket: the ball hits the pad in front of the stumps",
+  w_lbw: "the batter is out lbw: the ball hit the pad in front of the stumps. Every line must say lbw or leg before",
   w_runout: "the batter is run out while running",
   w_stumped: "the batter steps out, misses, and the wicketkeeper stumps them",
   "flag.win": "this ball wins the match for the batting side; it is already won",
   "flag.hundred": "with this scoring shot the batter has just reached a big score mark; name it only with the {milestone} blank",
-  "flag.hattrick": "with this wicket the bowler has taken wickets with consecutive balls, a rare feat",
+  "flag.hattrick": "the bowler has just taken a wicket with each of the last balls in a row, a very rare feat; write no number words",
   "flag.fifty": "with this scoring shot the batter has just reached a score mark; name it only with the {milestone} blank",
-  "flag.freehit": "this ball is a free hit after a no-ball; how it ends is unknown",
+  "flag.freehit": "this ball was a free hit after a no-ball. Say only that the batter had the free hit; never say how the ball ended or what may happen",
 };
 
 export const describeKey = (key: string): string => MEANING[key] ?? key;
@@ -86,7 +89,7 @@ export async function growLibrary(opts: {
   const have = new Map<string, string[]>();
   for (const r of await opts.db.select().from(lineLibrary)) (have.get(r.situation) ?? have.set(r.situation, []).get(r.situation)!).push(r.template);
   let empty = 0;
-  const open = opts.keys.filter((k) => (have.get(k)?.length ?? 0) < MIN_LINES_PER_KEY);
+  const open = opts.keys.filter((k) => (have.get(k)?.length ?? 0) < targetFor(k));
   for (let at = 0; at < open.length; at += KEYS_PER_CALL) {
     const keys = open.slice(at, at + KEYS_PER_CALL);
     if (opts.maxCalls !== undefined && stats.calls >= opts.maxCalls) { stats.stoppedEarly = true; break; }

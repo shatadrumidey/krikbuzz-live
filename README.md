@@ -65,7 +65,7 @@ The AI never writes a number or a player's name.
 - **Ask the match.** Keyword rules (English and Hinglish) pick a tool. The tool reads the saved balls. Code puts the facts into a sentence written beforehand. A model is used only when the rules are unsure, and it may only reply with the name of a tool and its arguments. A question no tool covers is refused.
 - **Commentary.** A model (Groq, `openai/gpt-oss-120b`) writes lines with blanks such as `{batter}` and `{zone}`. A checker rejects any line with a digit, a number word, a player name, or a word that does not fit the ball (a "pull" on a drive, a boundary on a single). Code fills the blanks from the ball. The checker does not catch everything (it let through a no-ball line that gave the penalty run to the batter), so every line was then read and the wrong ones deleted.
 - **Innings summaries.** The same model wrote the sentences for the end-of-innings card. Plain rules pick the three highlights from the balls, and code fills in the names and numbers.
-- **When the model is called.** The lines are written **in advance**, not while the ball is bowled, so a slow or unavailable model cannot delay a ball and the free quota is not spent per ball. Where no AI line fits, a hand-written one is used. In 30 simulated matches 58% of balls got an AI-written line.
+- **When the model is called.** The lines are written **in advance**, not while the ball is bowled, so a slow or unavailable model cannot delay a ball and the free quota is not spent per ball. Where no AI line fits, a hand-written one is used. In 30 simulated matches 7,025 of 7,052 balls (99.6%) got an AI-written line.
 
 On 60 test questions the rules-only Ask handled 40 correctly and refused 20 correctly with no wrong number. A model given the scorecard and left to answer freely had 3 wrong answers and 1 misleading one. The rules were improved after seeing those questions; on the first run of 20 questions they had never seen, 17 were handled and none showed a wrong number. Full table in [docs/EVAL.md](docs/EVAL.md).
 
@@ -98,5 +98,5 @@ The 10,000-fan run has not been done.
 ## Known limits
 
 - One machine: if it goes down, the site goes down.
-- AI commentary covers about 6 balls in 10; lbw, hat-trick, free-hit and five-run balls always use hand-written lines.
+- AI commentary lines are written ahead and are general: they say less about the shot than the hand-written ones.
 - Not yet checked on a real phone, with a screen reader or by keyboard alone.

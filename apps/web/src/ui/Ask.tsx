@@ -1,8 +1,19 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Fact } from "@krikbuzz/shared";
 import { ApiError, api, type AskAnswer, type Session } from "../lib/api.js";
 import { useCountdown } from "./Chat.js";
 import { Icon } from "./Icon.js";
+
+/** The part of the browser's speech recognition used here. Chrome, Edge and Safari have it under this or a prefixed name. */
+type Recognition = {
+  lang: string; start(): void; abort(): void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+type RecognitionWindow = { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+const SPEECH_LANG = "en-IN";
+const Speech = typeof window === "undefined" ? undefined : (window as unknown as RecognitionWindow).SpeechRecognition ?? (window as unknown as RecognitionWindow).webkitSpeechRecognition;
 
 const PROMPTS = ["What is the score?", "Who is the top scorer?", "Who has taken the most wickets?"];
 
@@ -15,6 +26,26 @@ export function Ask({ matchId, session, delayed, signIn, goLive, onFact, onExpir
   const [thinking, setThinking] = useState(false);
   const [problem, setProblem] = useState("");
   const [wait, setWait] = useCountdown();
+
+  const [listening, setListening] = useState(false);
+  const mic = useRef<Recognition | null>(null);
+  useEffect(() => () => mic.current?.abort(), []);
+
+  function listen() {
+    if (!Speech) return;
+    if (listening) { mic.current?.abort(); return; }
+    const r = new Speech();
+    mic.current = r;
+    r.lang = SPEECH_LANG;
+    r.onresult = (e) => { const said = e.results[0]?.[0]?.transcript ?? ""; if (said) void ask(said); };
+    r.onerror = (e) => {
+      if (e.error === "aborted") return;
+      setProblem(e.error === "not-allowed" ? "Allow the microphone to ask by voice." : "Couldn’t hear that. Try again, or type it.");
+    };
+    r.onend = () => setListening(false);
+    setProblem(""); setListening(true);
+    r.start();
+  }
 
   async function ask(text: string) {
     if (!session) { signIn(); return; }
@@ -52,6 +83,7 @@ export function Ask({ matchId, session, delayed, signIn, goLive, onFact, onExpir
     {rows(PROMPTS)}
     <div aria-live="polite">
       {wait > 0 && <p className="font-bold">Try again in {wait} s.</p>}
+      {listening && <p>Listening…</p>}
       {thinking && <p>Thinking…</p>}
       {problem && <p role="alert" className="font-bold text-accent">{problem}</p>}
       {!delayed && answer && <p className="rounded-[18px] bg-[#eff1ea] px-4 py-2">{parts(answer)}</p>}
@@ -59,6 +91,7 @@ export function Ask({ matchId, session, delayed, signIn, goLive, onFact, onExpir
     </div>
     {session ? <form className="mt-1 flex gap-2" onSubmit={(e) => { e.preventDefault(); void ask(question); }}>
       <input aria-label="Your question" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} className="k-field flex-1" placeholder="Ask about this match" />
+      {Speech && <button type="button" onClick={listen} disabled={wait > 0 || thinking || delayed} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Ask by voice"} className={`k-btn k-icon ${listening ? "k-primary" : "k-soft"}`}><Icon name="mic" size={21} /></button>}
       <button type="submit" className="k-btn k-primary k-icon" aria-label="Ask the match" disabled={wait > 0 || thinking || delayed || !question.trim()}><Icon name="send" size={20} /></button>
     </form> : <button type="button" className="k-btn k-primary w-full" onClick={signIn}>Sign in to ask</button>}
   </section>;
