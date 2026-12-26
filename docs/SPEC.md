@@ -25,6 +25,9 @@ This is the contract between the code, the tests and the AI tools. If code and s
 | POST /api/matches/:id/chat `{text}` | 201 `{ message }` | 400, 401, 422 blocked, 429 |
 | POST /api/matches/:id/ask `{question}` | 200 `{ answer, facts }` | 400, 401, 429 |
 | POST /api/matches/:id/simulate | 202 `{ runId }`, or 200 if already live | 401, 403 |
+| GET /api/push/key | 200 `{ key }` (null when wicket alerts are off) | |
+| POST /api/matches/:id/push `{endpoint,keys:{p256dh,auth}}` | 201 `{ subscribed: true }` (5 devices per user; only browsers' push services) | 400, 401, 404 |
+| POST /api/matches/:id/push/remove `{endpoint}` | 200 `{ subscribed: false }` | 400, 401, 404 |
 
 - user is `{ id, email, name, role }`. role is "fan" or "admin".
 - bucket is exactly "0-5", "6-10" or "11+".
@@ -85,6 +88,7 @@ Shot and Zone are closed lists in packages/shared.
 - planned_matches(id, seed, status unused|used, used_at): never readable by a route
 - planned_balls(match_id, n, payload, line), pk(match_id, n): same rule
 - radio_clips(match_id, innings, over, file, duration_ms, transcript, check_result)
+- push_subscriptions(endpoint pk, user_id, match_id, p256dh, auth, created_at)
 
 ## 6. Rules
 - A ball every 2500 ms with no pause between overs, innings or runs.

@@ -102,3 +102,12 @@ export const radioClips = pgTable("radio_clips", {
   transcript: text("transcript").notNull(),
   checkResult: jsonb("check_result").notNull(),
 }, (t) => [primaryKey({ columns: [t.matchId, t.innings, t.over] })]);
+
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  matchId: text("match_id").notNull(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("push_match_idx").on(t.matchId), index("push_user_idx").on(t.userId)]);

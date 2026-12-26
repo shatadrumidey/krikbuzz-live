@@ -5,6 +5,7 @@ import {
   CONTROL_POLL_MS, DATABASE_URL, LAB_MAX_MS, LEADER_HEARTBEAT_MS, LEADER_LOCK_KEY, LEADER_POLL_MS, REDIS_URL,
 } from "./config.js";
 import { MatchLoop } from "./loop.js";
+import { pushWicket, vapidFrom, webSend } from "./push.js";
 
 const log = (msg: string) => console.log(`${new Date().toISOString()} ${msg}`);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -27,7 +28,9 @@ log("worker starting, waiting to lead");
 await becomeLeader();
 log("this worker is the leader");
 
-const demo = new MatchLoop("demo", db, sql, redis, log);
+const vapid = vapidFrom(process.env);
+const send = vapid && webSend(vapid);
+const demo = new MatchLoop("demo", db, sql, redis, log, send ? { onBall: (ball) => void pushWicket(sql, ball, send, log) } : {});
 await demo.init();
 void demo.run();
 

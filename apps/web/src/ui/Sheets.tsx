@@ -130,10 +130,14 @@ export function Receipts({ fact, text, matchId, balls, onShow }: { fact: Fact; t
   </div>;
 }
 
-export function Settings({ prefs, onToggle, onTunnel }: { prefs: Prefs; onToggle: (key: keyof Prefs) => void; onTunnel: (() => void) | null }) {
+type Alerts = { on: boolean; busy: boolean; problem: string; toggle: () => void } | null;
+
+export function Settings({ prefs, onToggle, onTunnel, alerts }: { prefs: Prefs; onToggle: (key: keyof Prefs) => void; onTunnel: (() => void) | null; alerts: Alerts }) {
   const rows = [{ key: "announce", label: "Announce every ball" }, { key: "reduce", label: "Reduce motion" }, { key: "silent", label: "Radio captions only" }] as const;
   return <div className="grid gap-2">
     {rows.map((s) => <label key={s.key} className="k-row"><span>{s.label}</span><input type="checkbox" checked={prefs[s.key]} onChange={() => onToggle(s.key)} className={`k-switch ${prefs.reduce ? "k-still" : ""}`} /></label>)}
+    {alerts && <label className="k-row"><span>Wicket alerts</span><input type="checkbox" checked={alerts.on} disabled={alerts.busy} onChange={alerts.toggle} className={`k-switch ${prefs.reduce ? "k-still" : ""}`} /></label>}
+    {alerts?.problem && <p role="alert">{alerts.problem}</p>}
     {onTunnel && <button type="button" className="k-btn k-soft mt-2" onClick={onTunnel}>Simulate lost signal</button>}
   </div>;
 }

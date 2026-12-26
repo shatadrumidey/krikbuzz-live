@@ -104,3 +104,5 @@ One line per choice: picked / rejected / why.
 - 2026-12-26 Ask has a first_wicket tool; "this over" means the over being bowled and a team name picks its innings.
 - 2026-12-27 More AI lines per result (227 in all, read through), so 7,025 of 7,052 balls in 30 simulated matches get one. Picked over letting the picker repeat lines within 40 balls (rejected: the same sentence twice in a minute reads as a bug).
 - 2026-12-27 Voice Ask uses the browser's own speech recognition (picked: free, no new dependency, the question is sent like a typed one; rejected: a speech API with a quota and a key). The button is hidden where the browser has none.
+- 2026-12-27 Wicket alerts use Web Push with the `web-push` package in the worker (89 KB plus 4 small dependencies; picked: the message encryption and signing are not something to hand-write; rejected: own code on node:crypto). Sent after the ball is published and never awaited.
+- 2026-12-27 Only signed-in fans can subscribe, 5 devices each, and only addresses of the browsers' own push services are accepted (rejected: any URL, which would let anyone make our worker call any host).

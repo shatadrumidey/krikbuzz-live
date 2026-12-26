@@ -13,6 +13,7 @@ import { askRoutes } from "./routes/ask.js";
 import { chatRoutes } from "./routes/chat.js";
 import { matchRoutes } from "./routes/matches.js";
 import { predictionRoutes } from "./routes/predictions.js";
+import { pushRoutes } from "./routes/push.js";
 import { simulateRoutes } from "./routes/simulate.js";
 
 const RADIO_DIR = process.env.RADIO_DIR || fileURLToPath(new URL("../../../audio/radio/", import.meta.url));
@@ -60,6 +61,7 @@ export async function buildApp(opts: { live?: Live; radioDir?: string } = {}) {
     await app.register(chatRoutes, { sql, live: opts.live });
     await app.register(askRoutes, { sql, live: opts.live });
     await app.register(predictionRoutes, { sql, matchIds: [...opts.live.feeds.keys()] });
+    await app.register(pushRoutes, { sql, matchIds: [...opts.live.feeds.keys()], publicKey: process.env.VAPID_PUBLIC_KEY || null });
   }
   return app;
 }

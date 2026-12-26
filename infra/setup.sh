@@ -83,6 +83,8 @@ JWT_SECRET=$(openssl rand -hex 32)
 ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_PASSWORD=$(openssl rand -hex 12)
 GROQ_API_KEY=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
 EOF
   )
   chown "$APP_USER:$APP_USER" "$APP_DIR/.env"

@@ -24,7 +24,11 @@ x-worker: &worker
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
-  environment: *app-env
+  environment:
+    <<: *app-env
+    DOMAIN: ${DOMAIN}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
   mem_limit: 384m
   stop_grace_period: 10s
 
@@ -56,6 +60,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       RADIO_DIR: /audio/radio
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       NODE_OPTIONS: --max-old-space-size=384
     mem_limit: 512m
     healthcheck: &server-health

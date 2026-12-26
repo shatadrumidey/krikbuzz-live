@@ -42,7 +42,7 @@ export class MatchLoop {
     private sql: Sql,
     private redis: Redis,
     private log: (msg: string) => void,
-    private opts: { maxMs?: number; plannedOnly?: string[] } = {},
+    private opts: { maxMs?: number; plannedOnly?: string[]; onBall?: (ball: Ball) => void } = {},
   ) {}
 
   stop() { this.stopped = true; }
@@ -211,6 +211,7 @@ export class MatchLoop {
       this.log(`${this.matchId}: redis publish failed (${err.message}); servers will read it from Postgres`);
     });
     await publish(channel(this.matchId), ball);
+    this.opts.onBall?.(ball); // not awaited: whatever it does, the next ball is on time
     await publish(eventsChannel(this.matchId), { type: "commentary", ballSeq: seq, text: line.text, at: Date.parse(ball.bowledAt) });
     if (ball.overEnd) await this.announceOver(ball, scoredRunId);
     if (scoredPlannedId && (ball.overEnd || ball.inningsEnd)) await this.announceRecap(ball, scoredRunId, scoredPlannedId);

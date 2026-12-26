@@ -210,3 +210,19 @@ export function pointsFor(guess: Bucket, actual: Bucket): number {
   if (guess === actual) return 10;
   return NEIGHBOURS[guess].includes(actual) ? 3 : 0;
 }
+
+// The worker posts to whatever address a browser hands in, so only the browsers' own push services are accepted.
+const PUSH_HOSTS = ["fcm.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+export const isPushEndpoint = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.port === "" && !url.username && !url.password
+      && PUSH_HOSTS.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
+  } catch {
+    return false;
+  }
+};
+const endpoint = z.string().max(1000).refine(isPushEndpoint, "unknown push service");
+const base64url = z.string().regex(/^[A-Za-z0-9_-]+={0,2}$/).max(200);
+export const pushSubscribeBody = z.object({ endpoint, keys: z.object({ p256dh: base64url, auth: base64url }) });
+export const pushRemoveBody = z.object({ endpoint }).strict();

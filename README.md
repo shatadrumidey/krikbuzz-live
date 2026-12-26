@@ -45,6 +45,10 @@ worker (one leader) -- save ball in one transaction --> Postgres
 
 Rules are in [docs/SPEC.md](docs/SPEC.md), choices and what they replaced in [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## Wicket notifications
+
+Sign in, open the menu, then Settings, and turn on **Wicket alerts**. Each wicket in the demo match then shows a notification, also with the tab in the background. On an iPhone this needs iOS 16.4 or later and the site added to the home screen first. The server needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (see `.env.example`); without them the toggle is hidden.
+
 ## How a reconnecting fan gets the balls it missed
 
 Every ball has an integer `seq` that goes up by one and never resets.

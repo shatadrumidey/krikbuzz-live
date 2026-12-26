@@ -19,6 +19,20 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+self.addEventListener("push", (event) => {
+  const { title = "Krikbuzz", body = "" } = event.data?.json() ?? {};
+  // One tag, so a new wicket replaces the last instead of piling up.
+  event.waitUntil(self.registration.showNotification(title, { body, tag: "wicket", renotify: true, icon: "/favicon.svg" }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: "window" });
+    await (open ? open.focus() : self.clients.openWindow("/"));
+  })());
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);

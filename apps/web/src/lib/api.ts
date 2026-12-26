@@ -56,6 +56,11 @@ export const api = {
     request(`${match(id)}/predictions`, z.object({ prediction }), { token, body: { innings, over, bucket } }),
   leaderboard: (id: string, scope: "run" | "all", token: string | null) =>
     request(`${match(id)}/leaderboard?scope=${scope}`, z.object({ leaders: z.array(leaderSchema), me: leaderSchema.nullable() }), { token }),
+  pushKey: () => request("/api/push/key", z.object({ key: z.string().nullable() })),
+  pushOn: (id: string, token: string, { endpoint, keys }: PushSubscriptionJSON) =>
+    request(`${match(id)}/push`, z.object({ subscribed: z.boolean() }), { token, body: { endpoint, keys: { p256dh: keys?.p256dh, auth: keys?.auth } } }),
+  pushOff: (id: string, token: string, endpoint: string) =>
+    request(`${match(id)}/push/remove`, z.object({ subscribed: z.boolean() }), { token, body: { endpoint } }),
   chat: (id: string) => request(`${match(id)}/chat`, z.object({ messages: z.array(chatMessageSchema) })),
   say: (id: string, token: string, text: string) => request(`${match(id)}/chat`, z.object({ message: chatMessageSchema }), { token, body: { text } }),
   ask: (id: string, token: string, question: string) => request(`${match(id)}/ask`, ask, { token, body: { question } }),

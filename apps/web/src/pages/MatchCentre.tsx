@@ -15,6 +15,7 @@ import { BallLoader, Icon, tabs, type Tab } from "../ui/Icon.js";
 import { BallTrack, Feed, Scorecard } from "../ui/Panels.js";
 import { Prediction } from "../ui/Prediction.js";
 import { AuthForm, Leaderboard, Receipts, Settings, Sheet, SyncForm, useRanking } from "../ui/Sheets.js";
+import { useWicketAlerts } from "../lib/push.js";
 import { NotFound } from "./NotFound.js";
 
 const TEAMS = [DEFAULT_TEAMS[0].name, DEFAULT_TEAMS[1].name] as const;
@@ -96,6 +97,7 @@ function Centre({ matchId }: { matchId: string }) {
   const [picks, setPicks] = usePicks(matchId, session, expired);
   const cue = useCue(last, delayMs, serverNow);
   const radio = useRadio(state, prefs.silent);
+  const alerts = useWicketAlerts(matchId);
   const { ranking } = useRanking(matchId, "run", session?.token ?? null, state.leaders);
   const offline = tunnel || !live.online || live.status === "reconnecting";
   const shownBall = replay?.ball ?? last;
@@ -248,7 +250,8 @@ function Centre({ matchId }: { matchId: string }) {
       {view === "auth" && <AuthForm intent={intent} onDone={signedIn} />}
       {view === "leaderboard" && <Leaderboard matchId={matchId} session={session} version={state.leaders} />}
       {view === "evidence" && evidence && <Receipts fact={evidence.fact} text={evidence.text} matchId={matchId} balls={balls} onShow={(seq) => { close(); selectTab("Feed"); setJump(seq); }} />}
-      {view === "settings" && <Settings prefs={prefs} onToggle={togglePref} onTunnel={conn && !tunnel ? simulateTunnel : null} />}
+      {view === "settings" && <Settings prefs={prefs} onToggle={togglePref} onTunnel={conn && !tunnel ? simulateTunnel : null}
+        alerts={alerts.available ? { on: alerts.on, busy: alerts.busy, problem: alerts.problem, toggle: () => { if (!alerts.on && !session) setView("auth"); else void alerts.change(!alerts.on, session?.token ?? null); } } : null} />}
       {view === "menu" && <div className="grid gap-2">
         <Link to="/stands" className="k-row">The Stands <Icon name="arrow" size={18} /></Link>
         <a href="/pretend-tv" target="_blank" rel="noreferrer" className="k-row">Pretend TV <Icon name="arrow" size={18} /></a>
