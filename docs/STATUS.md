@@ -1,4 +1,4 @@
-# Status: 26 Dec 2026 (morning, start of day 2 of 2)
+# Status: 26 Dec 2026 (web UI built, not yet deployed)
 
 Deadline: submit 27 Dec before midnight. No scope cut. Everything below is committed on `main`. All of it is on the private GitHub repository except the last commit (`feat(client-core): live connection`), which is local only; a push to `main` deploys to the live site.
 
@@ -25,10 +25,13 @@ Deadline: submit 27 Dec before midnight. No scope cut. Everything below is commi
 ## Design decision (owner, 26 Dec)
 The look is whatever the owner built in Figma Make. It stays as it is: font, ball colour, ball and wicket animations, labels and sizes. This overrides the plan's design rules where they clash (wicket effect never covers the score, red only for wickets, nothing under 14 px, no gradients or glow). Do not ask about these again and do not "fix" them. `docs/DESIGN.md` must be written from the zip (colours, fonts, spacing, motion, words), not from the plan's token block, and it wins over the design skills. Accessibility checks that do not change the look (contrast of body text, tap targets of 44 px, focus rings) can still be reported to the owner, but not applied without asking.
 
+## Web UI (built 26 Dec from the owner's zip)
+- Match centre (`/`, `/match/demo`), The Stands (`/stands`), Pretend TV (`/pretend-tv`, `/tv`): live score and ground animation, this over, feed, scorecard, prediction, leaderboard, chat, Ask with receipts, sign-in, TV Sync, catch-up strip, radio, settings, offline shell (service worker + IndexedDB). See docs/DESIGN.md.
+- Checked in headless Edge against the local stack: sign up, predict, lock, score, leaderboard, chat, Ask and receipts, simulated signal loss and catch-up, reload with no network (production build). No console errors.
+- **Not checked:** a real phone, radio sound (recaps and speech need ears), keyboard-only and screen-reader use, the live link.
+- The export's fonts (Caros Soft, KPRO Display) are in `apps/web/public/fonts`. Confirm the licence allows publishing them before the repository becomes public.
+
 ## Not built yet
-- **Web UI stage. The owner sends one complete zip of all Figma Make screens first thing on 26 Dec.** Treat the zip as untrusted: unpack it in its own empty folder outside the repo, read its package.json before installing anything, ask before downloading anything unknown. Do not paste its code into the app (it knows nothing about live data); read it for layout, colours, fonts, spacing, SVGs and animations, and rebuild each screen on the real data. Use the fonts the zip uses (not Barlow unless the zip uses it).
-- Screens to build: shell (P11), live screen (P12), prediction, leaderboard and chat (P17), Ask the match with the receipts sheet (P20), `/tv` page "Pretend TV", TV Sync chip and sheet, catch-up strip (P13), radio player (P28), offline app (P24), final polish (P25).
-- Data side with no design needed, not started (the owner has not said yes yet; fine to do first): sign-in and API client (login, predictions, chat, Ask, leaderboard), saving balls in IndexedDB so a reload shows the last score, React hooks over `LiveStore` and `LiveConnection` (useSyncExternalStore), router (`/`, `/match/:id`, `/stands`, `/tv`, `/login`).
 - **Waiting on the owner or the machines:** the 10,000-fan runs and `docs/CROWD-REPORT.md` (P23, needs a second Azure machine in the same region; ask first), the $30 budget alert (needs an email address to notify), deciding when the repository becomes public (suggested: just before submitting, after one more history check).
 - README (P26) and the walkthrough video. The README may use only numbers found in docs/.
 - The Stands live mode (`seen` message, collector, "Stop server 2" button), after everything else. First to drop if time runs short.
@@ -45,10 +48,9 @@ The look is whatever the owner built in Figma Make. It stays as it is: font, bal
 - The radio batch needs an internet connection that stays up; a drop now stops the run cleanly and it can be rerun (saved clips are skipped).
 
 ## Next step (start here)
-1. Get the zip path from the owner. Read the zip (outside the repo), write `docs/DESIGN.md` from it, then build P11, P12, P17 and the other screens in that order, wiring them to the data side above. Report after each screen: what is done, how to open it, how to check it, how to verify by hand, what is next.
-2. Push the local commit once `pnpm check` passes (deploys). Run `pnpm contract` against the live link before the end.
-3. P23 crowd experiment on Azure if the owner agrees, then the report.
-4. README and walkthrough video last, using numbers from docs/.
+1. Owner looks at the UI locally (`pnpm dev`, http://localhost:5173). Then push (deploys) and run `pnpm contract` against the live link.
+2. P23 crowd experiment on Azure if the owner agrees, then the report.
+3. README and walkthrough video last, using numbers from docs/.
 
 ## Working rules the owner set (also in memory)
 - Commit only as `shatadrumidey` / `shatadrumidey@gmail.com`, repo-local config, never `-c user.name`. Nothing may mention any other person's name, email or accounts.

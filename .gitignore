@@ -12,3 +12,6 @@ audio
 *.pdf
 .server.log
 crowd/users.json
+
+# Design export from Figma Make, kept locally
+code.zip

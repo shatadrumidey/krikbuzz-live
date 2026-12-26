@@ -257,6 +257,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@krikbuzz/client-core':
+        specifier: workspace:*
+        version: link:../../packages/client-core
       '@krikbuzz/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -272,6 +275,9 @@ importers:
       react-router-dom:
         specifier: ^7.18.8
         version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5

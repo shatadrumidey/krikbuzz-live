@@ -1,7 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { DEFAULT_TEAMS } from "@krikbuzz/engine";
 import { SLOT_MS, SLOW_MOTION } from "@krikbuzz/shared/stands";
 import { StandsCanvas, COLOURS } from "./canvas.js";
 import { type RunView, describeBall, loadRun, slotAt } from "./playback.js";
+import { readTvDelayMs, useSession } from "../lib/storage.js";
+import { useLive } from "../lib/useLive.js";
+import { Chat } from "../ui/Chat.js";
+import { BallLoader, Icon } from "../ui/Icon.js";
+import { AuthForm, Sheet } from "../ui/Sheets.js";
 
 const fixed = new URLSearchParams(location.search);
 // Only files under /stands/ on this site; the default is the recorded run.
@@ -70,43 +77,60 @@ export default function StandsPage() {
   };
 
   if (error) return <Frame><p role="alert">{error}</p></Frame>;
-  if (!view) return <Frame><p>Loading the recorded run…</p></Frame>;
+  if (!view) return <Frame><BallLoader label="Loading the recorded run" /></Frame>;
   const s = view.stats[ball]!;
   const r = view.run;
 
   return (
     <Frame>
-      <h1 style={{ fontSize: 28, margin: 0 }}>The Stands</h1>
-      <p style={{ margin: "4px 0 0", color: COLOURS.lit }}>
-        Recorded run, {date(r.recordedAt)}: {n(r.source.fans)} simulated fans on {r.source.servers} {r.source.servers === 1 ? "server" : "servers"}.
-      </p>
-      <p style={{ margin: "2px 0 12px", color: "#9AA89F" }}>Each dot is a seat. Each wave is shown at {SLOW_MOTION}x slow motion.</p>
-      <div ref={boxRef} style={{ width: "100%", maxWidth: 1100 }}>
-        <canvas ref={canvasRef} role="img" aria-label={`Stadium seen from above, one dot per seat. ${describeBall(view, ball)}`} />
-      </div>
-      <dl style={{ display: "flex", gap: 24, flexWrap: "wrap", margin: "12px 0" }}>
-        <Stat label="Fans connected" value={n(s.connected)} />
-        <Stat label="Reconnecting" value={n(s.reconnecting)} />
-        <Stat label="Slowest 1 in 100" value={s.p99Ms === null ? "–" : `${s.p99Ms} ms`} />
-        <Stat label="Balls lost" value={n(view.lostSoFar[ball]!)} />
-      </dl>
-      <p aria-live="polite" style={{ position: "absolute", left: -9999 }}>{describeBall(view, ball)}</p>
-      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <button onClick={() => setPlaying((p) => !p)} style={btn}>{playing ? "Pause" : "Play"}</button>
-        <label>Ball {ball + 1} of {r.balls.length}{" "}
-          <input type="range" min={0} max={r.balls.length - 1} value={ball} onChange={(e) => jump(Number(e.target.value))} aria-label="Ball in the recorded run" />
-        </label>
-      </div>
-      {SHOW_PERF && <output style={{ display: "block", marginTop: 8, color: "#9AA89F" }}>{perfText}</output>}
+      <section className="rounded-[30px] p-5 md:p-7" style={{ background: COLOURS.night, color: "#E6EEE8" }}>
+        <p style={{ color: COLOURS.lit }}>
+          Recorded run, {date(r.recordedAt)}: {n(r.source.fans)} simulated fans on {r.source.servers} {r.source.servers === 1 ? "server" : "servers"}.
+        </p>
+        <p className="mt-0.5 mb-3" style={{ color: "#9AA89F" }}>Each dot is a seat. Each wave is shown at {SLOW_MOTION}x slow motion.</p>
+        <div ref={boxRef} className="w-full">
+          <canvas ref={canvasRef} role="img" aria-label={`Stadium seen from above, one dot per seat. ${describeBall(view, ball)}`} />
+        </div>
+        <dl className="my-3 flex flex-wrap gap-6">
+          <Stat label="Fans connected" value={n(s.connected)} />
+          <Stat label="Reconnecting" value={n(s.reconnecting)} />
+          <Stat label="Slowest 1 in 100" value={s.p99Ms === null ? "–" : `${s.p99Ms} ms`} />
+          <Stat label="Balls lost" value={n(view.lostSoFar[ball]!)} />
+        </dl>
+        <p aria-live="polite" className="sr-only">{describeBall(view, ball)}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setPlaying((p) => !p)} className="k-btn k-small bg-ivory/14 hover:bg-ivory/22">{playing ? "Pause" : "Play"}</button>
+          <label className="flex min-w-0 items-center gap-3">Ball {ball + 1} of {r.balls.length}
+            <input type="range" min={0} max={r.balls.length - 1} value={ball} onChange={(e) => jump(Number(e.target.value))} aria-label="Ball in the recorded run" className="min-h-11 min-w-0" style={{ accentColor: COLOURS.lit }} />
+          </label>
+        </div>
+        {SHOW_PERF && <output className="mt-2 block" style={{ color: "#9AA89F" }}>{perfText}</output>}
+      </section>
     </Frame>
   );
 }
 
-const btn = { background: "transparent", color: COLOURS.lit, border: `1px solid ${COLOURS.lit}`, padding: "6px 14px", font: "inherit", cursor: "pointer", borderRadius: 4 } as const;
-
 function Frame({ children }: { children: React.ReactNode }) {
-  return <main style={{ background: COLOURS.night, color: "#E6EEE8", minHeight: "100vh", padding: 16, boxSizing: "border-box" }}>{children}</main>;
+  return <main className="mx-auto max-w-[900px] px-5 pt-4 pb-14 md:py-10">
+    <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-bold text-accent"><span className="rotate-180"><Icon name="arrow" size={18} /></span>Back to match</Link>
+    <p className="k-tag mt-4 px-1">{DEFAULT_TEAMS[0].name} vs {DEFAULT_TEAMS[1].name}</p>
+    <h1 className="k-headline mt-1 mb-6 px-1">The Stands</h1>
+    {children}
+    <StandsChat />
+  </main>;
+}
+
+/** The fans in the stands talk to each other: the demo match's chat. */
+function StandsChat() {
+  const { state, clock, online, status } = useLive("demo", readTvDelayMs());
+  const [session, setSession] = useSession();
+  const [signingIn, setSigningIn] = useState(false);
+  const serverNow = useCallback(() => clock?.now() ?? Date.now(), [clock]);
+  return <div className="k-card mt-5">
+    <Chat matchId="demo" session={session} live={state.chat} hidden={state.chatHidden} delayMs={state.delayMs} serverNow={serverNow} offline={!online} connected={status === "live"} signIn={() => setSigningIn(true)} onExpired={() => setSession(null)} />
+    {signingIn && <Sheet title="Sign in" close={() => setSigningIn(false)} motion><AuthForm intent={null} onDone={(s) => { setSession(s); setSigningIn(false); }} /></Sheet>}
+  </div>;
 }
 function Stat({ label, value }: { label: string; value: string }) {
-  return <div><dt style={{ fontSize: 14, color: "#9AA89F" }}>{label}</dt><dd style={{ margin: 0, fontSize: 28, fontWeight: 600 }}>{value}</dd></div>;
+  return <div><dt className="text-[14px]" style={{ color: "#9AA89F" }}>{label}</dt><dd className="k-num text-[28px]">{value}</dd></div>;
 }

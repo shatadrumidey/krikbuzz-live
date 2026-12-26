@@ -116,6 +116,11 @@ describe("TV Sync", () => {
     mkBall(35, NOW - 30_000, { overLabel: "5.4", legal: false }), // a wide: the label repeats
     mkBall(36, NOW - 27_500, { overLabel: "5.5" }), mkBall(37, NOW - 25_000, { overLabel: "5.6" }),
   ];
+  it("takes the sixth ball of an over as \"5.6\" or as the \"6.0\" a broadcast shows", () => {
+    const balls = [mkBall(36, NOW - 27_500, { overLabel: "5.5" }), mkBall(37, NOW - 25_000, { overLabel: "5.6" })];
+    for (const typed of ["5.6", "6", "6.0"]) expect(syncFromOver(typed, balls, NOW)).toEqual({ ok: true, delayMs: 25_000 });
+  });
+
   it("finds the latest ball with that label and measures the delay from the server's time", () => {
     const r = syncFromOver("5.4", recent, NOW);
     expect(r).toEqual({ ok: true, delayMs: 30_000 });

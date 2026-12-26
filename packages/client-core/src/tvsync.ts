@@ -10,9 +10,15 @@ export const NEEDS_LIVE_MESSAGE = "Predictions need live mode";
 
 /** "11.2", "11,2", " 11 . 2 " and "11" (meaning 11.0) become "11.2" or "11.0". Anything else is null. */
 export function parseOverLabel(text: string): string | null {
-  const m = /^\s*(\d{1,2})\s*(?:[.,]\s*([0-5]))?\s*$/.exec(text);
+  const m = /^\s*(\d{1,2})\s*(?:[.,]\s*([0-6]))?\s*$/.exec(text);
   if (!m) return null;
   return `${Number(m[1])}.${m[2] ?? "0"}`;
+}
+
+/** The sixth ball is "5.6" in the data, and a broadcast shows the same moment as "6.0". */
+function names(label: string): string[] {
+  const [over, ball] = label.split(".").map(Number) as [number, number];
+  return ball === 0 && over > 0 ? [label, `${over - 1}.6`] : [label];
 }
 
 export type TvBall = Pick<Ball, "runId" | "overLabel" | "bowledAt">;
@@ -31,7 +37,7 @@ export function syncFromOver(text: string, balls: ReadonlyArray<TvBall>, serverN
     if (b.runId !== newest.runId) break;
     const at = Date.parse(b.bowledAt);
     if (serverNow - at > MATCH_WINDOW_MS) break;
-    if (b.overLabel === label && at <= serverNow) return { ok: true, delayMs: clampDelay(serverNow - at) };
+    if (names(label).includes(b.overLabel) && at <= serverNow) return { ok: true, delayMs: clampDelay(serverNow - at) };
   }
   return { ok: false, message: NO_MATCH_MESSAGE };
 }
