@@ -103,9 +103,16 @@ export class MatchFeed {
     if (since >= this.latestSeq) return [];
     const first = this.buffer[0];
     if (first && first.seq <= since + 1) return this.buffer.slice(since + 1 - first.seq);
-    const fromStore = await this.store.after(this.matchId, since);
-    // balls that landed in memory while the store was being read are already in fromStore or after it
-    const tail = this.buffer.filter((e) => e.seq > (fromStore[fromStore.length - 1]?.seq ?? since));
+    // the store answers a page at a time, so read until the pages reach what memory holds
+    const fromStore: Entry[] = [];
+    let at = since;
+    while (at + 1 < (this.buffer[0]?.seq ?? Infinity)) {
+      const page = await this.store.after(this.matchId, at);
+      if (page.length === 0) break;
+      for (const e of page) fromStore.push(e);
+      at = fromStore[fromStore.length - 1]!.seq;
+    }
+    const tail = this.buffer.filter((e) => e.seq > at);
     return [...fromStore, ...tail];
   }
 
