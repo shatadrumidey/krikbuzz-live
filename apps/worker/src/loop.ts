@@ -9,7 +9,7 @@ import { LinePicker, type Library, buildLibrary, fill, situationOf, slotValues, 
 import type { Sql } from "postgres";
 import type { Redis } from "ioredis";
 import { BALL_INTERVAL_MS } from "./config.js";
-import { type PlannedRun, loadPlannedBalls, takePlanned, toDelivery } from "./factory/planned.js";
+import { type PlannedRun, loadPlannedBalls, takePlanned, takeRepeat, toDelivery } from "./factory/planned.js";
 
 export const channel = (matchId: string) => `match:${matchId}`;
 export const watchedKey = (matchId: string) => `watched:${matchId}`;
@@ -97,7 +97,9 @@ export class MatchLoop {
       .where(and(eq(matchRuns.matchId, this.matchId), eq(matchRuns.status, "pending")))
       .orderBy(asc(matchRuns.runId)).limit(1);
     let runId: number;
-    const planned = !pending && (this.matchId === "demo" || this.opts.plannedOnly !== undefined) && (await this.somebodyWatched()) ? await takePlanned(tx, this.opts.plannedOnly) : null;
+    const mayBePlanned = !pending && (this.matchId === "demo" || this.opts.plannedOnly !== undefined);
+    const planned = !mayBePlanned ? null
+      : (await this.somebodyWatched()) ? await takePlanned(tx, this.opts.plannedOnly) : await takeRepeat(tx, this.opts.plannedOnly);
     if (pending) {
       runId = pending.runId;
       await tx.update(matchRuns).set({ status: "live", startedAt: new Date() })

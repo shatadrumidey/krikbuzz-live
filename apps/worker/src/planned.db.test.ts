@@ -4,7 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Redis } from "ioredis";
 import { balls, commentary, connect, lineLibrary, matchRuns, plannedBalls, plannedMatches, radioClips } from "@krikbuzz/db";
 import { DATABASE_URL } from "./config.js";
-import { createPlannedMatches, takePlanned } from "./factory/planned.js";
+import { createPlannedMatches, takePlanned, takeRepeat } from "./factory/planned.js";
 import type { Ask } from "./factory/ai.js";
 import { growLibrary } from "./factory/library.js";
 import { writeLinesFor } from "./factory/lines.js";
@@ -92,7 +92,9 @@ describe.skipIf(!up)("planned matches", () => {
     for (let i = 0; i < 12; i++) await loop.bowl();
     expect(types().filter((m) => m.type === "recap").length).toBe(1);
 
-    const random = newLoop(false, [id!]);
+    const [unused] = await createPlannedMatches(db, 1);
+    plannedIds.push(unused!);
+    const random = newLoop(false, [unused!]);
     await random.loop.init();
     for (let i = 0; i < 14; i++) await random.loop.bowl();
     expect(random.fake.published.map((m) => JSON.parse(m).type)).not.toContain("recap");
@@ -172,6 +174,20 @@ describe.skipIf(!up)("planned matches", () => {
     expect(used[0]!.status).toBe("unused");
   });
 
+  it("with nobody watching, a match already used is replayed for its voice and no fresh one is spent", async () => {
+    const ids = await createPlannedMatches(db, 2);
+    plannedIds.push(...ids);
+    const clip = { innings: 1, over: 1, durationMs: 9000, transcript: "x", checkResult: {}, file: "a".repeat(32) + ".opus" };
+    await db.insert(radioClips).values(ids.map((matchId) => ({ ...clip, matchId })));
+    expect(await db.transaction((tx) => takeRepeat(tx, ids))).toBeNull();
+    const fresh = await db.transaction((tx) => takePlanned(tx, ids));
+    const again = await db.transaction((tx) => takeRepeat(tx, ids));
+    expect(again!.id).toBe(fresh!.id);
+    expect(again!.isRepeat).toBe(true);
+    const rows = await db.select().from(plannedMatches).where(inArray(plannedMatches.id, ids));
+    expect(rows.filter((r) => r.status === "unused")).toHaveLength(1);
+  });
+
   it("a planned match with a radio clip is taken before the ones without, and an empty clip does not count", async () => {
     const ids = await createPlannedMatches(db, 3);
     plannedIds.push(...ids);
@@ -230,21 +246,24 @@ describe.skipIf(!up)("planned matches", () => {
   }, 120_000);
 
   it("library growth keeps only checked lines and stops when the AI gives no answer", async () => {
+    // shot pools: the committed library holds general pools only, so these are empty
+    const pool = "dot.defence.death";
     const ask: Ask = async (_s, _u, schema) => schema.parse({
-      lines: [
+      sets: [{ n: 1, lines: [
         ...WORDS.slice(0, 12).map((w, i) => `${w} effort from {bowler}, ${WORDS[i + 20]} watching.`),
         "Made 50 runs", "{batter} drives to cover.", "Atkins is bowling.",
-      ],
+      ] }],
     });
-    const stats = await growLibrary({ db, ask, keys: ["dot"], log: () => {} });
+    const stats = await growLibrary({ db, ask, keys: [pool], log: () => {} });
     expect(stats.added).toBe(12);
     expect(stats.rejected).toBe(3);
-    const rows = await db.select().from(lineLibrary).where(eq(lineLibrary.situation, "dot"));
+    const rows = await db.select().from(lineLibrary).where(eq(lineLibrary.situation, pool));
     addedTemplates.push(...rows.map((r) => r.template));
-    const none = await growLibrary({ db, ask: async () => null, keys: ["one", "two", "three", "four", "five"], log: () => {} });
+    const empty = ["one", "two", "four"].flatMap((r) => ["cut", "pull", "sweep", "flick"].map((s) => `${r}.${s}.death`));
+    const none = await growLibrary({ db, ask: async () => null, keys: empty, log: () => {}, pauseMs: 0 });
     expect(none.stoppedEarly).toBe(true);
     expect(none.calls).toBe(3);
-    const again = await growLibrary({ db, ask, keys: ["dot"], log: () => {} });
+    const again = await growLibrary({ db, ask, keys: [pool], log: () => {} });
     expect(again.calls).toBe(0);
   });
 });

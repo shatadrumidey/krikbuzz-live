@@ -14,6 +14,9 @@ const test = (re: RegExp, q: string) => re.test(q);
 const TOP_SCORER = /\b(top scorer|run chart|leading (batter|batsman|scorer)|highest scorer|top run ?scorer|most runs|highest score|leading run ?scorer|best batter|best batsman|who (has )?scored the most|sabse (zyada|jyada) (run|score))\b|सबसे (ज्यादा|ज़्यादा) रन/;
 const WICKET_TAKER = /\b(most wickets|top wicket ?taker|highest wicket ?taker|leading wicket ?taker|wicket ?taker|who (has )?taken the most|who took the most|sabse (zyada|jyada) wickets?)\b|सबसे (ज्यादा|ज़्यादा) विकेट/;
 const LAST_WICKET = /\b(last (batter|batsman|man|player) (to )?(get|got|is|was) out|last wicket|latest wicket|recent wicket|who got out|who is out|who was out|last man out|last out|last dismissal|kaun out|akhri wicket|aakhri wicket)\b/;
+const OUT_WORDS = /\b(out|wickets?|dismissed|dismissal)\b/;
+const FIRST_WORDS = /\b(first|1st|pehla|pehle)\b/;
+const WHO = /\b(who|which|kaun)\b/;
 const BOUNDARIES = /\b(fours|sixes|boundaries|boundary count|chauke|chauka|chhakke|chhakka|chakke|[46]s)\b/;
 const REQUIRED = /\b(required rate|required run rate|req rate|rrr|asking rate|needs? to win|needed to win|runs needed|runs required|how many to win|runs to win|kitne chahiye|kitne run chahiye|jeetne ke liye)\b/;
 const PARTNERSHIP = /\b(partnership|current pair|who is batting|who are batting|who is at the crease|who are at the crease|batting now|batting right now|kaun batting|kaun khel raha|stand between)\b/;
@@ -40,7 +43,7 @@ const key = (c: ToolCall) => JSON.stringify(c);
 
 /** Keyword rules. Zero or several different matches both mean "do not guess". */
 export function matchRules(teams: Teams, question: string, lastBowler: string | null): RuleOutcome {
-  const q = normaliseQuestion(question);
+  const q = normaliseQuestion(question).replace(/\bfirst over\b/, "over 1");
   const mentions = findMentions(teams, question);
   const ambiguous = mentions.find((m): m is Extract<NameMatch, { kind: "ambiguous" }> => m.kind === "ambiguous");
   if (ambiguous) return { calls: [{ tool: "clarify", args: { names: ambiguous.names } }] };
@@ -55,16 +58,18 @@ export function matchRules(teams: Teams, question: string, lastBowler: string | 
   const teamArg = team ? { team } : {};
   if (test(TOP_SCORER, q)) add({ tool: "top_scorer", args: teamArg });
   if (test(WICKET_TAKER, q)) add({ tool: "top_wicket_taker", args: teamArg });
-  if (test(LAST_WICKET, q)) add({ tool: "last_wicket", args: {} });
+  const overNo = q.match(/\bover (\d{1,2})\b/)?.[1] ?? q.match(/\b(\d{1,2})(?:st|nd|rd|th) over\b/)?.[1];
+  const overArgs = { ...(overNo ? { over: Number(overNo) } : {}), ...(/\b(this|current) over\b/.test(q) ? { current: true } : {}) };
+  // "first one out", or who got out in a particular over: the earliest wicket of that stretch
+  const askedOut = OUT_WORDS.test(q) && (FIRST_WORDS.test(q) || (test(OVER, q) && WHO.test(q)));
+  if (askedOut) add({ tool: "first_wicket", args: { ...overArgs, ...(test(OVER, q) ? { inOver: true } : {}), ...teamArg } });
+  if (!askedOut && test(LAST_WICKET, q)) add({ tool: "last_wicket", args: {} });
   if (test(BOUNDARIES, q)) add({ tool: "boundaries", args: {} });
   if (test(REQUIRED, q)) add({ tool: "required_rate", args: {} });
   if (test(PARTNERSHIP, q)) add({ tool: "partnership", args: {} });
   const phase = q.match(/\b(powerplay|power play|death|middle)\b/)?.[1];
   if (test(PHASE, q) && phase) add({ tool: "phase", args: { phase: (phase.startsWith("power") ? "powerplay" : phase) as Phase } });
-  if (test(OVER, q)) {
-    const n = q.match(/\bover (\d{1,2})\b/)?.[1] ?? q.match(/\b(\d{1,2})(?:st|nd|rd|th) over\b/)?.[1];
-    add({ tool: "over_summary", args: n ? { over: Number(n) } : {} });
-  }
+  if (!askedOut && test(OVER, q)) add({ tool: "over_summary", args: { ...overArgs, ...teamArg } });
   if (test(CURRENT_BOWLER, q) && !/\bover\b/.test(q) && lastBowler) add({ tool: "bowler", args: { name: lastBowler } });
   if (names.length === 0 && test(SCORE, q) && !test(NOT_SCORE, q)) add({ tool: "score", args: {} });
 

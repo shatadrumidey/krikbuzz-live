@@ -20,7 +20,7 @@ const ALL_CALLS = (c: Ctx): ToolCall[] => {
   const names = teams.flatMap((t) => t.players);
   return [
     { tool: "score", args: {} }, { tool: "top_scorer", args: {} }, { tool: "top_wicket_taker", args: {} },
-    { tool: "partnership", args: {} }, { tool: "last_wicket", args: {} }, { tool: "boundaries", args: {} },
+    { tool: "partnership", args: {} }, { tool: "last_wicket", args: {} }, { tool: "first_wicket", args: {} }, { tool: "boundaries", args: {} },
     { tool: "required_rate", args: {} }, { tool: "over_summary", args: {} }, { tool: "over_summary", args: { over: 3 } },
     { tool: "phase", args: { phase: "powerplay" } }, { tool: "phase", args: { phase: "death" } },
     { tool: "batter", args: { name: names[0]! } }, { tool: "batter", args: { name: names[14]! } },
@@ -234,5 +234,51 @@ describe("questions found by the owner's own eval set", () => {
     for (const t of teams) for (const tool of ["top_scorer", "top_wicket_taker"] as const) {
       for (const f of runTool(ctx2, { tool, args: { team: t.name } }).facts) expect(factAddsUp(f, bySeq)).toBe(true);
     }
+  });
+});
+
+describe("over and first-wicket questions", () => {
+  const all = toBalls(11).slice(0, 190);
+  const ask = (q: string, balls = all) => answerQuestion(mkCtx(balls), q, deps());
+  const second = all.filter((b) => b.innings === 2);
+  const firstInnings = all.filter((b) => b.innings === 1);
+  const runsIn = (bs: Ball[], over: number) => bs.filter((b) => b.over === over).reduce((n, b) => n + b.runsBat + b.extras, 0);
+  const value = (r: { facts: Array<{ slot: string; value: string | number }> }, slot: string) => r.facts.find((f) => f.slot === slot)?.value;
+
+  it("'this over' is the over being bowled, 'last over' the last one finished", async () => {
+    const midOver = all.slice(0, all.map((b) => b.overEnd).lastIndexOf(true) + 3);
+    const current = midOver[midOver.length - 1]!.over;
+    expect(value(await ask("runs in this over", midOver), "over")).toBe(current);
+    expect(value(await ask("runs in the last over", midOver), "over")).toBe(current - 1);
+  });
+
+  it("a team name picks that team's innings", async () => {
+    const lastDone = [...firstInnings].reverse().find((b) => b.overEnd)!.over;
+    const team = teams.find((t) => (t.players as readonly string[]).includes(firstInnings[0]!.striker))!;
+    const r = await ask(`what were the runs made by ${team.name.split(" ")[0]} in the last over`);
+    expect(value(r, "over")).toBe(lastDone);
+    expect(value(r, "runs")).toBe(runsIn(firstInnings, lastDone));
+  });
+
+  it("names the first batter out, in the innings or in one over", async () => {
+    const wickets = second.filter((b) => b.wicket);
+    for (const q of ["who got out first", "who was the first batsman to be out"]) {
+      const r = await ask(q);
+      expect(r.tool).toBe("first_wicket");
+      expect(value(r, "player")).toBe(wickets[0]!.wicket!.out);
+    }
+    const over = wickets[1]!.over;
+    const inOver = await ask(`who was the first batsman to be out in over ${over}`);
+    expect(value(inOver, "player")).toBe(wickets.find((b) => b.over === over)!.wicket!.out);
+    const at = all.indexOf(wickets[1]!) + 1;
+    const now = await ask("who was the first batsman to be out in this over", all.slice(0, at));
+    expect(value(now, "player")).toBe(wickets.find((b) => b.over === over)!.wicket!.out);
+  });
+
+  it("says so when no wicket fell in that over", async () => {
+    const quiet = [...new Set(second.map((b) => b.over))].find((o) => !second.some((b) => b.over === o && b.wicket))!;
+    const r = await ask(`who got out in over ${quiet}`);
+    expect(r.tool).toBe("first_wicket");
+    expect(r.facts).toEqual([]);
   });
 });

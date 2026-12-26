@@ -51,6 +51,21 @@ export async function takePlanned(tx: Tx, only?: string[]): Promise<PlannedRun |
   return { id: row.id, seed: Number(row.seed), isRepeat: row.usedAt !== null, balls: await loadPlannedBalls(tx, row.id) };
 }
 
+/**
+ * With nobody watching, the match used longest ago is played again: the radio stays on and no fresh
+ * match is spent. Only matches with a recorded clip. Null when none has been used yet.
+ */
+export async function takeRepeat(tx: Tx, only?: string[]): Promise<PlannedRun | null> {
+  const mine = only ? inArray(plannedMatches.id, only) : undefined;
+  const [row] = await tx.select().from(plannedMatches).where(and(
+    mine, dsql`${plannedMatches.usedAt} is not null`,
+    dsql`exists (select 1 from radio_clips c where c.match_id = ${plannedMatches.id} and c.file <> '')`,
+  )).orderBy(asc(plannedMatches.usedAt)).limit(1).for("update", { skipLocked: true });
+  if (!row) return null;
+  await tx.update(plannedMatches).set({ usedAt: new Date() }).where(eq(plannedMatches.id, row.id));
+  return { id: row.id, seed: Number(row.seed), isRepeat: true, balls: await loadPlannedBalls(tx, row.id) };
+}
+
 export const toDelivery = (b: EngineBall): Delivery => ({
   bowler: b.bowler, runsBat: b.runsBat, extras: b.extras, extraType: b.extraType, wicket: b.wicket,
   shot: b.shot, zone: b.zone, speedKph: b.speedKph,

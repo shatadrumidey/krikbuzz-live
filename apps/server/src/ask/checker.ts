@@ -23,6 +23,7 @@ export const VARIANTS: Record<string, Record<string, Spec>> = {
   last_wicket: {
     default: { required: ["player", "runs", "overs", "how", "player2"] }, runout: { required: ["player", "runs", "overs"] }, none: { required: [] },
   },
+  first_wicket: { default: { required: ["player", "over", "how", "player2"] }, runout: { required: ["player", "over"] }, none: { required: [] } },
   boundaries: { default: { required: ["fours", "sixes"] }, none: { required: [] } },
   required_rate: {
     default: { required: ["runs", "balls", "rate"] }, first_innings: { required: [] }, won: { required: [] }, finished: { required: [] },

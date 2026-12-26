@@ -79,7 +79,7 @@ const reply = z.object({ sets: z.array(z.object({ n: z.number().int(), lines: z.
 export type LibraryStats = { keys: number; calls: number; added: number; rejected: number; stoppedEarly: boolean };
 
 export async function growLibrary(opts: {
-  db: Db; ask: Ask; keys: string[]; maxCalls?: number; log: (m: string) => void;
+  db: Db; ask: Ask; keys: string[]; maxCalls?: number; log: (m: string) => void; pauseMs?: number;
 }): Promise<LibraryStats> {
   const squad = squadWords(DEFAULT_TEAMS);
   const stats: LibraryStats = { keys: opts.keys.length, calls: 0, added: 0, rejected: 0, stoppedEarly: false };
@@ -90,7 +90,7 @@ export async function growLibrary(opts: {
   for (let at = 0; at < open.length; at += KEYS_PER_CALL) {
     const keys = open.slice(at, at + KEYS_PER_CALL);
     if (opts.maxCalls !== undefined && stats.calls >= opts.maxCalls) { stats.stoppedEarly = true; break; }
-    if (stats.calls > 0) await new Promise((r) => setTimeout(r, PAUSE_BETWEEN_CALLS_MS));
+    if (stats.calls > 0) await new Promise((r) => setTimeout(r, opts.pauseMs ?? PAUSE_BETWEEN_CALLS_MS));
     stats.calls++;
     const situations = keys.map((k, i) => ({ n: i + 1, situation: describeKey(k), blanks: slotsFor(k).map((x) => `{${x}}`) }));
     const got = await opts.ask(librarySystem(keys), JSON.stringify({ situations }), reply);

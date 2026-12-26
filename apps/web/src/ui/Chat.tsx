@@ -97,7 +97,11 @@ export function Chat({ matchId, session, live, hidden, delayMs, serverNow, offli
       {pending && session && <p role="status" className="rounded-[18px] bg-tint px-4 py-3">{session.user.name}: {pending} <strong>· Sending</strong></p>}
     </div>
     {session ? <form className="mt-1" onSubmit={(e) => void send(e)}>
-      <div className="flex items-end gap-2"><textarea rows={2} aria-label="Chat message" placeholder="Talk cricket…" maxLength={MAX_CHARS} value={draft} onChange={(e) => { setDraft(e.target.value); setProblem(""); }} className="k-field flex-1 resize-none py-3.5" />
+      <div className="flex items-end gap-2"><textarea rows={2} aria-label="Chat message" placeholder="Talk cricket…" maxLength={MAX_CHARS} value={draft} onChange={(e) => { setDraft(e.target.value); setProblem(""); }} onKeyDown={(e) => {
+          if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          e.currentTarget.form?.requestSubmit();
+        }} enterKeyHint="send" className="k-field flex-1 resize-none py-3.5" />
         <div className="relative">{bowled > 0 && <span key={bowled} className="k-bowled"><RedBall className="size-full" /></span>}<button type="submit" disabled={!draft.trim() || !!pending || wait > 0 || offline} aria-label={wait > 0 ? `Try sending again in ${wait} seconds` : "Send message"} className="k-btn k-primary k-icon">{wait > 0 ? `${wait}s` : <Icon name="send" size={21} />}</button></div>
       </div>
       {(problem || confirmation || draft.length > COUNT_FROM) && <div className={`mt-2 flex justify-between gap-3 px-1 text-[14px] ${!problem && !delayMs && draft.length <= COUNT_FROM ? "sr-only" : ""}`}><span>{problem ? <span role="alert" className="font-bold text-accent">{problem}</span> : confirmation ? <span role="status">{confirmation}</span> : null}</span>{draft.length > COUNT_FROM && <span className="shrink-0 tabular-nums">{draft.length}/{MAX_CHARS}</span>}</div>}

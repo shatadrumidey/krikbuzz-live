@@ -135,14 +135,24 @@ export function bowler(ctx: Ctx, name: string): ToolResult {
   };
 }
 
-export function overSummary(ctx: Ctx, over?: number): ToolResult {
-  const inn = currentInnings(ctx);
-  let n = over;
-  if (n === undefined) {
-    const done = inn.filter((b) => b.overEnd);
-    const lastDone = done[done.length - 1];
-    n = lastDone?.over ?? inn[inn.length - 1]?.over;
-  }
+/** The named team's innings, or the one being played. */
+function inningsOf(ctx: Ctx, team?: string): Ball[] {
+  const squad = squadOf(ctx, team);
+  return squad ? ctx.balls.filter((b) => squad.has(b.striker)) : currentInnings(ctx);
+}
+
+/** "This over" is the one being bowled; "last over" is the last one finished. */
+function overNumber(inn: Ball[], over?: number, current?: boolean): number | undefined {
+  if (over !== undefined) return over;
+  const newest = inn[inn.length - 1]?.over;
+  if (current) return newest;
+  const done = inn.filter((b) => b.overEnd);
+  return done[done.length - 1]?.over ?? newest;
+}
+
+export function overSummary(ctx: Ctx, over?: number, current?: boolean, team?: string): ToolResult {
+  const inn = inningsOf(ctx, team);
+  const n = overNumber(inn, over, current);
   const bs = n === undefined ? [] : inn.filter((b) => b.over === n);
   if (!bs.length || n === undefined) return { variant: "not_bowled", facts: [] };
   const wk = bs.filter((b) => b.wicket);
@@ -208,6 +218,18 @@ export function lastWicket(ctx: Ctx): ToolResult {
   return { variant: "default", facts: [...common, fact("how", "label", w.kind === "lbw" ? "lbw" : w.kind, [b.seq], "none"), nameFact("player2", b.bowler, [b.seq])] };
 }
 
+/** The first wicket of an innings, or of one over of it when an over is asked about. */
+export function firstWicket(ctx: Ctx, args: { over?: number; current?: boolean; inOver?: boolean; team?: string }): ToolResult {
+  const inn = inningsOf(ctx, args.team);
+  const n = args.inOver ? overNumber(inn, args.over, args.current) : args.over;
+  const b = inn.find((x) => x.wicket && (n === undefined || x.over === n));
+  if (!b) return { variant: "none", facts: [] };
+  const w = b.wicket!;
+  const common = [nameFact("player", w.out, [b.seq]), fact("over", "over", b.over, [b.seq], "none")];
+  if (w.kind === "runout") return { variant: "runout", facts: common };
+  return { variant: "default", facts: [...common, fact("how", "label", w.kind, [b.seq], "none"), nameFact("player2", b.bowler, [b.seq])] };
+}
+
 export function boundaries(ctx: Ctx): ToolResult {
   const inn = currentInnings(ctx);
   const fours = inn.filter((b) => b.runsBat === 4);
@@ -260,7 +282,8 @@ export function runTool(ctx: Ctx, call: ToolCall): ToolResult {
     case "top_wicket_taker": return topWicketTaker(ctx, call.args.team);
     case "batter": return a.name ? batter(ctx, a.name) : { variant: "cannot", facts: [] };
     case "bowler": return a.name ? bowler(ctx, a.name) : { variant: "cannot", facts: [] };
-    case "over_summary": return overSummary(ctx, a.over);
+    case "over_summary": return overSummary(ctx, a.over, a.current, a.team);
+    case "first_wicket": return firstWicket(ctx, a);
     case "partnership": return partnership(ctx);
     case "phase": return phase(ctx, a.phase);
     case "last_wicket": return lastWicket(ctx);

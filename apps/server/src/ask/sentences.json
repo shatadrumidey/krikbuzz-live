@@ -156,6 +156,24 @@
       "Nobody is out yet in this innings."
     ]
   },
+  "first_wicket": {
+    "default": [
+      "The earliest to fall was {player}, {how} off {player2} in {over}.",
+      "{player} was out before anyone else, {how} to {player2} in {over}.",
+      "{player} went earliest: {how}, bowler {player2}, in {over}.",
+      "The opening wicket was {player}, {how} off {player2} in {over}.",
+      "{player2} struck before anything else in that stretch: {player}, {how}, in {over}.",
+      "Before any other wicket came {player}, {how} to {player2} in {over}."
+    ],
+    "runout": [
+      "The earliest to fall was {player}, run out in {over}.",
+      "{player} was out before anyone else, run out in {over}."
+    ],
+    "none": [
+      "No wicket fell there.",
+      "Nobody got out in that stretch."
+    ]
+  },
   "boundaries": {
     "default": [
       "This innings has {fours} and {sixes} so far.",

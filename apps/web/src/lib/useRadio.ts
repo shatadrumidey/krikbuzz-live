@@ -70,7 +70,7 @@ export function useRadio(state: LiveState, silent: boolean) {
 
   const toggle = useCallback(() => {
     if (on) { stop(); setOn(false); return; }
-    const recent = state.recaps[state.recaps.length - 1];
+    const recent = state.recaps.filter((c) => c.over > 0).pop();
     if (recent && Date.now() - state.delayMs - recent.at < FRESH_MS) { play(recent); return; }
     const player = (audio.current ??= new Audio());
     player.src = SILENCE;
