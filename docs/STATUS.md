@@ -1,4 +1,4 @@
-# Status: 26 Dec 2026 (web UI built, not yet deployed)
+# Status: 26 Dec 2026 (web UI live)
 
 Deadline: submit 27 Dec before midnight. No scope cut. Everything below is committed on `main`. All of it is on the private GitHub repository except the last commit (`feat(client-core): live connection`), which is local only; a push to `main` deploys to the live site.
 
@@ -28,7 +28,7 @@ The look is whatever the owner built in Figma Make. It stays as it is: font, bal
 ## Web UI (built 26 Dec from the owner's zip)
 - Match centre (`/`, `/match/demo`), The Stands (`/stands`), Pretend TV (`/pretend-tv`, `/tv`): live score and ground animation, this over, feed, scorecard, prediction, leaderboard, chat, Ask with receipts, sign-in, TV Sync, catch-up strip, radio, settings, offline shell (service worker + IndexedDB). See docs/DESIGN.md.
 - Checked in headless Edge against the local stack: sign up, predict, lock, score, leaderboard, chat, Ask and receipts, simulated signal loss and catch-up, reload with no network (production build). No console errors.
-- **Not checked:** a real phone, radio sound (recaps and speech need ears), keyboard-only and screen-reader use, the live link.
+- **Not checked:** a real phone, radio sound (recaps and speech need ears), keyboard-only and screen-reader use.
 - The export's fonts (Caros Soft, KPRO Display) are in `apps/web/public/fonts`. Confirm the licence allows publishing them before the repository becomes public.
 
 ## Not built yet
@@ -48,7 +48,7 @@ The look is whatever the owner built in Figma Make. It stays as it is: font, bal
 - The radio batch needs an internet connection that stays up; a drop now stops the run cleanly and it can be rerun (saved clips are skipped).
 
 ## Next step (start here)
-1. Owner looks at the UI locally (`pnpm dev`, http://localhost:5173). Then push (deploys) and run `pnpm contract` against the live link.
+1. Owner looks at the UI on the live link and on a real phone. (Deployed 26 Dec from 9f967df; contract tests 27 of 27 on the live link; match, Pretend TV and The Stands load there with no console errors.)
 2. P23 crowd experiment on Azure if the owner agrees, then the report.
 3. README and walkthrough video last, using numbers from docs/.
 
