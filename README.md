@@ -77,7 +77,7 @@ A fan picks the runs of the next over: `0-5`, `6-10` or `11+`. The over locks in
 
 | Test | Result |
 |---|---|
-| 50 simulated fans on the live link | 0 balls missing, delay median 57 ms, p99 758 ms |
+| 50 simulated fans on the live link, 2 minutes | 0 missing, repeated or out of order; delay median 94 ms, p99 252 ms, worst 686 ms |
 | 1,000 fans, everything on one laptop | 0 missing, repeated or out of order, p99 95 ms |
 | 5,000 fans, everything on one laptop | 0 missing, p99 666 ms |
 | Redis dropping 5% of messages | every fan still got every ball once, in order |

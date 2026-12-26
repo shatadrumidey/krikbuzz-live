@@ -27,6 +27,7 @@ The live site is `https://krikbuzz-live.indiasouthcentral.cloudapp.azure.com`. H
 
 - **Contract tests on the live link:** 9 files, 27 tests, all pass.
 - **50 simulated fans on the live link, 2 minutes, from the laptop over the internet** (match `lab`): 2,550 balls received, 0 missing, 0 repeated, 0 out of order, 0 reconnects. Delay of live balls: median 57 ms, 99th percentile 758 ms, worst 1,212 ms. The delays include the home internet connection to Hyderabad, not only the server.
+- **The same run again on 26 Dec**, after the web UI and AI commentary deploys (`--mode uniform --ramp-per-second 25 --start`): 2,465 live balls, 0 missing, 0 repeated, 0 out of order, 0 reconnects. Delay median 94 ms, 99th percentile 252 ms, worst 686 ms. Catch-up after connecting: median 588 ms, worst 838 ms.
 - **Rolling deploy with 300 fans on a laptop copy of the stack** (not the live machine): 44,100 balls received, 0 missing, 0 repeated, 0 out of order; 340 reconnects; live-ball delay median 56 ms, 99th percentile 2.45 s, worst 2.9 s (balls received while a fan was reconnecting); longest catch-up 4.1 s. Memory at rest on the laptop copy: about 85 MB per server, 65 MB per worker, 62 MB Postgres, 18 MB Caddy.
 - **A radio clip from the live site:** valid Ogg Opus, range requests answered with 206.
 
