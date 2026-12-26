@@ -49,7 +49,7 @@ export function Board({ ball, shown, teams, cue, reduce, radio, toggleRadio, cap
           {stats.map(([value, label]) => <div key={label} className="flex flex-row-reverse items-baseline gap-1.5"><dt className="text-[15px]">{label}</dt><dd className="k-num text-[20px]">{value}</dd></div>)}
         </dl>
         {chase && <p className="mt-2 font-bold">{chase}</p>}
-        {radio && <p role="status" className="mt-4 rounded-[18px] bg-black/25 px-4 py-3.5 leading-snug text-ivory lg:absolute lg:bottom-8 lg:left-[96px] lg:mt-0 lg:max-w-[300px]">{caption || "On air"}</p>}
+        {radio && <p role="status" className="mt-4 rounded-[18px] bg-black/25 px-4 py-3.5 leading-snug text-ivory lg:ml-16 lg:w-0 lg:min-w-[calc(100%-4rem)]">{caption || "On air"}</p>}
       </div>
       <MatchStage result={result} zone={shown.zone} cue={cue} reduce={reduce} redBall />
     </div>
