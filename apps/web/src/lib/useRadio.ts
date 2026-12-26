@@ -1,82 +1,82 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveState } from "@krikbuzz/client-core";
+import { enqueue } from "./radio.js";
 
-const CAPTION_MS_PER_CHAR = 53;
-const CAPTION_MIN_MS = 2800;
+type Recap = LiveState["recaps"][number];
 
-const quiet = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+/** A clip older than this is not started when the radio is switched on: the match has moved past it. */
+const FRESH_MS = 30_000;
+/** A few samples of silence. Playing it inside the tap lets a phone play the real clips later. */
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
 /**
- * Radio: the recorded clip for an over when there is one, otherwise the ball's commentary read by the phone.
+ * Radio is the recorded two-voice commentary: a clip after each over and a show when an innings ends.
+ * A clip is never cut off by the next one. Between clips the ball's line is shown, not spoken.
  * "Captions only" keeps the words and drops the sound.
  */
 export function useRadio(state: LiveState, silent: boolean) {
   const [on, setOn] = useState(false);
-  const [caption, setCaption] = useState("");
+  const [transcript, setTranscript] = useState("");
   const audio = useRef<HTMLAudioElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const playing = useRef(false);
-  const lastRecap = useRef<string>("");
-  const lastSeq = useRef(0);
+  const waiting = useRef<Recap[]>([]);
+  const busy = useRef(false);
+  const heard = useRef(new Set<string>());
+  const mute = useRef(silent);
+  mute.current = silent;
   const last = state.balls[state.balls.length - 1];
-  const line = last ? state.commentary[last.seq] : undefined;
-  const recap = state.recaps[state.recaps.length - 1];
+  const line = (last && state.commentary[last.seq]) ?? "";
 
-  const speak = useCallback((text: string) => {
-    setCaption(text);
+  const playNext = useCallback(function next() {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCaption(""), Math.max(CAPTION_MIN_MS, text.length * CAPTION_MS_PER_CHAR));
-    if (silent || !("speechSynthesis" in window)) return;
-    quiet();
-    const clip = new SpeechSynthesisUtterance(text);
-    clip.lang = "en-IN";
-    clip.rate = 1.1;
-    window.speechSynthesis.speak(clip);
-  }, [silent]);
+    const clip = waiting.current.shift();
+    busy.current = !!clip;
+    setTranscript(clip?.transcript ?? "");
+    if (!clip) return;
+    if (mute.current) { timer.current = setTimeout(next, clip.durationMs); return; }
+    const player = (audio.current ??= new Audio());
+    player.onended = next;
+    player.onerror = next;
+    player.src = clip.audioUrl;
+    // The browser refused to make sound: the words stay up for as long as the clip would have run.
+    player.play().catch(() => { timer.current = setTimeout(next, clip.durationMs); });
+  }, []);
 
   const stop = useCallback(() => {
-    quiet();
-    audio.current?.pause();
-    playing.current = false;
+    if (audio.current) { audio.current.onended = audio.current.onerror = null; audio.current.pause(); }
     if (timer.current) clearTimeout(timer.current);
-    setCaption("");
+    waiting.current = [];
+    busy.current = false;
+    setTranscript("");
   }, []);
 
   useEffect(() => stop, [stop]);
 
   useEffect(() => {
-    if (!on || !last || !line || playing.current || lastSeq.current === last.seq) return;
-    lastSeq.current = last.seq;
-    speak(line);
-  }, [on, last, line, speak]);
+    for (const clip of state.recaps) {
+      if (heard.current.has(clip.audioUrl)) continue;
+      heard.current.add(clip.audioUrl);
+      if (on) waiting.current = enqueue(waiting.current, clip);
+    }
+    if (on && !busy.current) playNext();
+  }, [on, state.recaps, playNext]);
 
-  useEffect(() => {
-    if (!recap || lastRecap.current === recap.audioUrl) return;
-    lastRecap.current = recap.audioUrl;
-    if (!on) return;
-    quiet();
-    if (timer.current) clearTimeout(timer.current);
-    setCaption(recap.transcript);
-    const done = () => { playing.current = false; setCaption(""); };
-    if (silent) { timer.current = setTimeout(done, recap.durationMs); return; }
-    audio.current ??= new Audio();
-    audio.current.src = recap.audioUrl;
-    audio.current.onended = done;
-    playing.current = true;
-    audio.current.play().catch(done);
-  }, [on, recap, silent]);
+  const play = useCallback((clip: Recap) => {
+    stop();
+    waiting.current = [clip];
+    setOn(true);
+    playNext();
+  }, [stop, playNext]);
 
   const toggle = useCallback(() => {
-    if (on) stop();
-    else {
-      // A sound started by a tap unlocks later clips on phones.
-      audio.current ??= new Audio();
-      lastSeq.current = 0;
-    }
-    setOn(!on);
-  }, [on, stop]);
+    if (on) { stop(); setOn(false); return; }
+    const recent = state.recaps[state.recaps.length - 1];
+    if (recent && Date.now() - state.delayMs - recent.at < FRESH_MS) { play(recent); return; }
+    const player = (audio.current ??= new Audio());
+    player.src = SILENCE;
+    player.play().catch(() => {});
+    setOn(true);
+  }, [on, stop, play, state.recaps, state.delayMs]);
 
-  const read = useCallback((text: string) => { setOn(true); speak(text); }, [speak]);
-
-  return { on, caption, toggle, read };
+  return { on, caption: transcript || line, toggle, play, latest: state.recaps[state.recaps.length - 1] ?? null };
 }

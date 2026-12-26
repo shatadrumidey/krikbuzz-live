@@ -93,3 +93,4 @@ One line per choice: picked / rejected / why.
 - 2026-12-26 The sign-in token is kept in localStorage (picked: survives a reload, the API uses Bearer tokens; rejected: cookies, which would need a second sign-in scheme and CSRF protection).
 - 2026-12-26 A reload resumes from the saved balls only if the newest is under 10 minutes old (picked: since has no limit on the server, so an old cache would replay hours of play; old balls are still shown when there is no network).
 - 2026-12-26 TV Sync takes "8.0" and "7.6" for the sixth ball of an over (the data says 7.6, a broadcast says 8.0; before this, neither could be typed).
+- 2026-12-26 Radio plays only the recorded two-voice clips, one at a time; a waiting over clip is replaced by a newer one, the innings show is never dropped, and between clips the ball's line is shown as text (picked: the planned commentary; rejected: the export's stand-in that had the phone's voice read every ball and cut itself off).

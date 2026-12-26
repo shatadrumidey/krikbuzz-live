@@ -172,9 +172,9 @@ function Centre({ matchId }: { matchId: string }) {
     tunnelTimer.current = setTimeout(() => { setTunnel(false); conn.start(); }, TUNNEL_MS);
   }
 
-  const listenMissed = () => {
-    if (state.missed && last) radio.read(`${state.missed.text}. ${state.commentary[last.seq] ?? ""}`);
-  };
+  // "Listen" plays the voices' summary of the latest finished over, when this match has one.
+  const latestClip = radio.latest;
+  const listenMissed = latestClip ? () => radio.play(latestClip) : null;
   const togglePref = (key: keyof Prefs) => setPrefs({ ...prefs, [key]: !prefs[key] });
   const standing = ranking?.me && delayMs === 0 ? `${ordinal(ranking.me.rank)}, ${ranking.me.points} points` : "";
   const chip = chipLabel(delayMs);
@@ -200,7 +200,7 @@ function Centre({ matchId }: { matchId: string }) {
     {offline && <div role="status" className="k-note mb-6">{last ? `Offline at ${oversOf(last.score.legalBalls)}` : "Offline"}. Reconnecting.</div>}
     {!offline && state.missed && <div role="status" className="k-note mb-6 flex items-center justify-between gap-4 py-1.5!">
       <span>{state.missed.text}</span>
-      <span className="flex gap-4"><button type="button" className="min-h-11 cursor-pointer font-bold text-accent" onClick={listenMissed}>Listen</button>
+      <span className="flex gap-4">{listenMissed && <button type="button" className="min-h-11 cursor-pointer font-bold text-accent" onClick={listenMissed}>Listen</button>}
         <button type="button" aria-label="Dismiss" className="min-h-11 cursor-pointer text-accent" onClick={() => store?.dismissMissed()}><Icon name="close" size={16} /></button></span>
     </div>}
 
@@ -215,7 +215,7 @@ function Centre({ matchId }: { matchId: string }) {
       </div>
       <div id="match-panels" className="mt-5 scroll-mt-5 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-[1.1fr_.85fr_1.1fr]">
         <div id="match-feed" aria-labelledby="tab-feed" className={`${extendedFeed ? "" : "hidden"} k-card min-w-0 max-md:min-h-[calc(100dvh-136px)] md:block`}>
-          <Feed balls={balls} commentary={state.commentary} summaries={summaries} cue={cue} jump={jump} onJump={clearJump} {...(state.missed ? { catchUp: listenMissed } : {})} />
+          <Feed balls={balls} commentary={state.commentary} summaries={summaries} cue={cue} jump={jump} onJump={clearJump} {...(state.missed && listenMissed ? { catchUp: listenMissed } : {})} />
         </div>
         <div id="match-score" aria-labelledby="tab-score" className={`${active === "Score" ? "" : "hidden"} k-card min-w-0 max-md:min-h-[calc(100dvh-136px)] md:block`}>
           <Scorecard balls={inningsBalls} innings={innings} onSwitch={last.innings === 2 ? () => setChosenInnings(innings === 2 ? 1 : 2) : null} />
