@@ -1,5 +1,9 @@
 # Krikbuzz Live
 
+**Try it:** https://krikbuzz-live.indiasouthcentral.cloudapp.azure.com
+
+**Test login (fan):** `demo.fan@krikbuzz.test` / `krikbuzz-demo-fan` (or sign up with any email)
+
 <img width="948" height="477" alt="image" src="https://github.com/user-attachments/assets/4e4be3c8-0613-4753-80a7-d4e6dbebf28c" />
 
 Okay, imagine it's a big match. You're on the bus, so no TV. You've got your phone, and you want to
@@ -25,10 +29,6 @@ correctly and on time, is completely real.
 <img width="939" height="473" alt="image" src="https://github.com/user-attachments/assets/8e4c13df-9c5a-436c-9261-2382e7de1184" />
 
 A live cricket match on your phone. A computer plays T20 matches non-stop, and everyone watching sees each ball as it happens, predicts the next over, chats and asks questions about the match.
-
-**Try it:** https://krikbuzz-live.indiasouthcentral.cloudapp.azure.com
-
-**Test login (fan):** `demo.fan@krikbuzz.test` / `krikbuzz-demo-fan` (or sign up with any email)
 
 The teams and players are invented.
 
