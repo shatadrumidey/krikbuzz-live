@@ -103,4 +103,3 @@ The 10,000-fan run has not been done.
 
 - One machine: if it goes down, the site goes down.
 - AI commentary lines are written ahead and are general: they say less about the shot than the hand-written ones.
-- Not yet checked on a real phone, with a screen reader or by keyboard alone.
