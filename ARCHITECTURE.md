@@ -68,6 +68,8 @@ Every ball has an integer `seq` that goes up by one and never resets.
 
 Doing step 3 before step 2 loses a ball bowled in between, and a test shows exactly that. A ball is saved before it is published, so a message Redis drops is read back from PostgreSQL. More in [docs/REALTIME.md](docs/REALTIME.md).
 
+**`since=0` or no `since`** (a new fan) starts at the first ball of the previous match, not the first ball ever. The brief does not say how far back to go, and "everything" grows without limit on a match that never ends. The same rule applies to `GET /api/matches/:id/balls`. Any `since` above 0 returns every later ball.
+
 ## How the AI is stopped from inventing stats
 
 The AI never writes a number or a player's name.
