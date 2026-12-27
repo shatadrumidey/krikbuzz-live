@@ -32,7 +32,7 @@ The teams and players are invented.
 
 To try TV Sync without a TV, open `/pretend-tv` on a second screen: it shows the match late, like a broadcast.
 
-Wicket alerts are in the menu under **Settings**, after signing in. An iPhone needs iOS 16.4 or later and the site added to the home screen.
+Wicket alerts are in the menu under **Settings**, after signing in. They pause while TV Sync is on, so they never get ahead of your TV. An iPhone needs iOS 16.4 or later and the site added to the home screen.
 
 ## Feature status
 

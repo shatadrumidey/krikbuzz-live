@@ -97,7 +97,7 @@ function Centre({ matchId }: { matchId: string }) {
   const [picks, setPicks] = usePicks(matchId, session, expired);
   const cue = useCue(last, delayMs, serverNow);
   const radio = useRadio(state, prefs.silent);
-  const alerts = useWicketAlerts(matchId);
+  const alerts = useWicketAlerts(matchId, delayMs > 0, session?.token ?? null);
   const { ranking } = useRanking(matchId, "run", session?.token ?? null, state.leaders);
   const offline = tunnel || !live.online || live.status === "reconnecting";
   const shownBall = replay?.ball ?? last;
@@ -251,7 +251,7 @@ function Centre({ matchId }: { matchId: string }) {
       {view === "leaderboard" && <Leaderboard matchId={matchId} session={session} version={state.leaders} />}
       {view === "evidence" && evidence && <Receipts fact={evidence.fact} text={evidence.text} matchId={matchId} balls={balls} onShow={(seq) => { close(); selectTab("Feed"); setJump(seq); }} />}
       {view === "settings" && <Settings prefs={prefs} onToggle={togglePref} onTunnel={conn && !tunnel ? simulateTunnel : null}
-        alerts={alerts.available ? { on: alerts.on, busy: alerts.busy, problem: alerts.problem, toggle: () => { if (!alerts.on && !session) setView("auth"); else void alerts.change(!alerts.on, session?.token ?? null); } } : null} />}
+        alerts={alerts.available ? { on: alerts.on, paused: delayMs > 0, busy: alerts.busy, problem: alerts.problem, toggle: () => { if (!alerts.on && !session) setView("auth"); else void alerts.change(!alerts.on); } } : null} />}
       {view === "menu" && <div className="grid gap-2">
         <Link to="/stands" className="k-row">The Stands <Icon name="arrow" size={18} /></Link>
         <a href="/pretend-tv" target="_blank" rel="noreferrer" className="k-row">Pretend TV <Icon name="arrow" size={18} /></a>
