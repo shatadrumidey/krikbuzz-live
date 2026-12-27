@@ -1,5 +1,29 @@
 # Krikbuzz Live
 
+<img width="948" height="477" alt="image" src="https://github.com/user-attachments/assets/4e4be3c8-0613-4753-80a7-d4e6dbebf28c" />
+
+Okay, imagine it's a big match. You're on the bus, so no TV. You've got your phone, and you want to
+feel the game. Not just a score that refreshes now and then. You want the ball to land on your screen
+as it's bowled, a line that tells you what happened, and somewhere to shout about it with other fans.
+
+Now imagine the bus goes into a tunnel. The signal dies. When you come out, what usually happens?
+You're staring at an old score, or you've silently missed a wicket. In my app you come out and it says,
+in effect, "you missed 14 balls, 23 runs, 1 wicket", and every one of those balls is there.
+
+Now imagine the other case. You're at home watching the match on a stream that is 30 seconds
+behind real life. Your friend's score app buzzes "WICKET!" while your TV still shows the bowler
+running up. Ruined. My app can wait for your TV.
+
+And imagine asking, "bhai, who has scored the most?" and getting an answer you can tap on to see
+the exact balls it was counted from.
+
+That's Krikbuzz Live. A computer plays T20 matches non-stop, ball after ball, with invented teams
+(Patna Pythons and Mumbai Monsoons). Everyone watching gets each ball, commentary, a prediction
+game, chat and a question box. The cricket is pretend. The problem of getting it to lots of phones,
+correctly and on time, is completely real.
+
+<img width="939" height="473" alt="image" src="https://github.com/user-attachments/assets/8e4c13df-9c5a-436c-9261-2382e7de1184" />
+
 A live cricket match on your phone. A computer plays T20 matches non-stop, and everyone watching sees each ball as it happens, predicts the next over, chats and asks questions about the match.
 
 **Try it:** https://krikbuzz-live.indiasouthcentral.cloudapp.azure.com
@@ -33,6 +57,10 @@ The teams and players are invented.
 To try TV Sync without a TV, open `/pretend-tv` on a second screen: it shows the match late, like a broadcast.
 
 Wicket alerts are in the menu under **Settings**, after signing in. They pause while TV Sync is on, so they never get ahead of your TV. An iPhone needs iOS 16.4 or later and the site added to the home screen.
+
+And if you wanna ask in hinglish:
+
+<img width="287" height="149" alt="image" src="https://github.com/user-attachments/assets/64818b2b-0eeb-4925-9f5f-d3a498c4170f" />
 
 ## Feature status
 
